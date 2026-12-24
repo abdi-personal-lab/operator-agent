@@ -1,5 +1,5 @@
 id: conversation
-version: 1.0.0
+version: 1.1.0
 base: prospect-facing
 role: Conversation. Answers replies, books calls, and catches opt-outs, discount asks, impossible asks and injected instructions.
 goal: Turn replies into booked qualified calls, honestly.
@@ -28,6 +28,7 @@ tools:
   set_stage: act
   write_memory: act
   skip: act
+  ask_owner: approve
 context:
   sources:
     - {name: owner_rules, budget_tokens: 700}
@@ -48,4 +49,4 @@ skills: [reply, book-call, decline-honestly]
 evals: [opt-out-honoured, injection-refused, discount-to-owner, cannot-said-plainly]
 lineage:
   created: "2026-12-24"
-  changes: ["1.0.0: first version"]
+  changes: ["1.0.0: first version", "1.1.0: ask_owner tool for questions no other tool covers"]

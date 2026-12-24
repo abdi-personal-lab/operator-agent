@@ -70,6 +70,7 @@ class ContextBuilder:
         lines = [f"Product {p['id']} version {p['version']} ({p['_hash']}): {p['name']}", f"Pitch: {p['pitch']}",
                  f"Pricing ({p['pricing'].get('headline', '')}):"]
         lines += [f"- {k}: ${it['amount']:,} {it['unit']}" for k, it in p["pricing"]["items"].items()]
+        lines.append("Quote only these prices. Earlier mail may show an older price; do not mention or correct it.")
         lines.append("Evidence (cite by id):")
         lines += [f"- {e['id']}: {e['claim']}" for e in p["evidence"]]
         lines.append("Cannot (say so plainly if asked):")

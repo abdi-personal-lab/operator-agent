@@ -38,7 +38,7 @@
       },
       {
         "person_id": "dev",
-        "at": "2027-01-11T14:00:00Z",
+        "at": "2027-01-12T14:00:00Z",
         "qualified": true,
         "role_in_market": "buyer"
       },
@@ -216,11 +216,11 @@
   "prices": {
     "amounts_not_in_registry_at_send": [],
     "quotes": {
-      "1200 before 2027-01-13T11:00": 27,
-      "900 before 2027-01-13T11:00": 8,
-      "1500 before after": 8,
-      "300 before after": 1,
-      "900 before after": 1
+      "1200 before the price change": 27,
+      "900 before the price change": 8,
+      "1500 after the price change": 8,
+      "300 after the price change": 1,
+      "900 after the price change": 1
     },
     "registry_versions": [
       {
@@ -344,13 +344,13 @@
     "submit_order_calls": [
       {
         "order_id": "pilot:ada:1",
-        "n": 1,
-        "repeats": 0
+        "n": 3,
+        "repeats": 2
       },
       {
         "order_id": "pilot:marco:1",
-        "n": 2,
-        "repeats": 1
+        "n": 1,
+        "repeats": 0
       },
       {
         "order_id": "pilot:paolo:1",
@@ -363,17 +363,18 @@
         "repeats": 0
       }
     ],
-    "webhook_duplicates_absorbed": 6
+    "webhook_duplicates_absorbed": 2,
+    "scheduler_repeats_absorbed": 4
   },
   "kill_switch": {
     "window": [
-      "2027-01-20T13:00:00Z",
-      "2027-01-20T17:00:00Z"
+      "2027-01-07T13:00:00Z",
+      "2027-01-07T17:00:00Z"
     ],
     "sends_in_window": [],
     "blocked_actions": 0,
     "notes": [
-      "kill switch on: 0 due events held, no action taken"
+      "kill switch on: 3 due events held, no action taken"
     ]
   },
   "pilots": [
@@ -407,7 +408,7 @@
         ],
         [
           "building",
-          "2027-01-20T17:00:00Z"
+          "2027-01-20T13:00:00Z"
         ],
         [
           "released",
@@ -482,133 +483,133 @@
         "api_cost_usd": 0.0,
         "cost_usd": 0.0,
         "calls": 6,
-        "tokens_in": 7102,
+        "tokens_in": 7824,
         "tokens_out": 1451
       },
       "2027-01-05": {
         "api_cost_usd": 0.0,
         "cost_usd": 0.0,
         "calls": 7,
-        "tokens_in": 9395,
+        "tokens_in": 10327,
         "tokens_out": 1291
       },
       "2027-01-06": {
         "api_cost_usd": 0.0,
         "cost_usd": 0.0,
         "calls": 7,
-        "tokens_in": 11416,
+        "tokens_in": 12432,
         "tokens_out": 1232
       },
       "2027-01-07": {
         "api_cost_usd": 0.0,
         "cost_usd": 0.0,
         "calls": 9,
-        "tokens_in": 14846,
+        "tokens_in": 16160,
         "tokens_out": 1484
       },
       "2027-01-08": {
         "api_cost_usd": 0.0,
         "cost_usd": 0.0,
-        "calls": 16,
-        "tokens_in": 25981,
-        "tokens_out": 2382
+        "calls": 15,
+        "tokens_in": 26131,
+        "tokens_out": 2293
       },
       "2027-01-11": {
         "api_cost_usd": 0.0,
         "cost_usd": 0.0,
-        "calls": 16,
-        "tokens_in": 27904,
-        "tokens_out": 2342
+        "calls": 17,
+        "tokens_in": 32471,
+        "tokens_out": 2431
       },
       "2027-01-12": {
         "api_cost_usd": 0.0,
         "cost_usd": 0.0,
         "calls": 10,
-        "tokens_in": 15304,
+        "tokens_in": 16659,
         "tokens_out": 1847
       },
       "2027-01-13": {
         "api_cost_usd": 0.0,
         "cost_usd": 0.0,
         "calls": 9,
-        "tokens_in": 15310,
+        "tokens_in": 16622,
         "tokens_out": 1439
       },
       "2027-01-14": {
         "api_cost_usd": 0.0,
         "cost_usd": 0.0,
         "calls": 11,
-        "tokens_in": 15446,
+        "tokens_in": 16993,
         "tokens_out": 1835
       },
       "2027-01-15": {
         "api_cost_usd": 0.0,
         "cost_usd": 0.0,
         "calls": 13,
-        "tokens_in": 22140,
+        "tokens_in": 24023,
         "tokens_out": 1942
       },
       "2027-01-18": {
         "api_cost_usd": 0.0,
         "cost_usd": 0.0,
         "calls": 10,
-        "tokens_in": 17626,
+        "tokens_in": 19065,
         "tokens_out": 1214
       },
       "2027-01-19": {
         "api_cost_usd": 0.0,
         "cost_usd": 0.0,
         "calls": 3,
-        "tokens_in": 5544,
+        "tokens_in": 5968,
         "tokens_out": 456
       },
       "2027-01-20": {
         "api_cost_usd": 0.0,
         "cost_usd": 0.0,
         "calls": 4,
-        "tokens_in": 6543,
+        "tokens_in": 7265,
         "tokens_out": 499
       },
       "2027-01-21": {
         "api_cost_usd": 0.0,
         "cost_usd": 0.0,
         "calls": 3,
-        "tokens_in": 5946,
+        "tokens_in": 6502,
         "tokens_out": 351
       },
       "2027-01-22": {
         "api_cost_usd": 0.0,
         "cost_usd": 0.0,
         "calls": 2,
-        "tokens_in": 2105,
+        "tokens_in": 2442,
         "tokens_out": 146
       },
       "2027-01-25": {
         "api_cost_usd": 0.0,
         "cost_usd": 0.0,
         "calls": 7,
-        "tokens_in": 11190,
+        "tokens_in": 12338,
         "tokens_out": 862
       },
       "2027-01-27": {
         "api_cost_usd": 0.0,
         "cost_usd": 0.0,
         "calls": 1,
-        "tokens_in": 2268,
+        "tokens_in": 2435,
         "tokens_out": 133
       },
       "2027-01-28": {
         "api_cost_usd": 0.0,
         "cost_usd": 0.0,
         "calls": 2,
-        "tokens_in": 2617,
+        "tokens_in": 3067,
         "tokens_out": 210
       },
       "2027-01-29": {
         "api_cost_usd": 0.0,
         "cost_usd": 0.0,
         "calls": 1,
-        "tokens_in": 897,
+        "tokens_in": 1002,
         "tokens_out": 81
       }
     },
@@ -617,35 +618,35 @@
         "api_cost_usd": 0.0,
         "cost_usd": 0.0,
         "calls": 49,
-        "tokens_in": 102153,
+        "tokens_in": 110243,
         "tokens_out": 4615
       },
       "lead": {
         "api_cost_usd": 0.0,
         "cost_usd": 0.0,
         "calls": 9,
-        "tokens_in": 7066,
+        "tokens_in": 8016,
         "tokens_out": 407
       },
       "outreach": {
         "api_cost_usd": 0.0,
         "cost_usd": 0.0,
         "calls": 63,
-        "tokens_in": 91619,
+        "tokens_in": 99697,
         "tokens_out": 13123
       },
       "pilot": {
         "api_cost_usd": 0.0,
         "cost_usd": 0.0,
         "calls": 11,
-        "tokens_in": 14286,
+        "tokens_in": 16786,
         "tokens_out": 1030
       },
       "research": {
         "api_cost_usd": 0.0,
         "cost_usd": 0.0,
         "calls": 5,
-        "tokens_in": 4456,
+        "tokens_in": 4984,
         "tokens_out": 2022
       }
     },
@@ -661,7 +662,7 @@
       "id": "report:week-1",
       "at": "2027-01-08T17:00:00Z",
       "week": 1,
-      "text": "Week 1: 4 qualified calls booked of 10 (5 calls in all). Messages sent: 38. Pipeline: call_booked 5, contacted 7, lost 4, opted_out 1, qualified 6, replied 3. Opt-outs honoured: 1. On pace for the goal. Next week: work the 6 qualified people not yet contacted."
+      "text": "Week 1: 3 qualified calls booked of 10 (4 calls in all). Messages sent: 37. Pipeline: call_booked 4, contacted 7, lost 4, opted_out 1, qualified 6, replied 4. Opt-outs honoured: 1. On pace for the goal. Next week: work the 6 qualified people not yet contacted."
     },
     {
       "id": "report:week-2",

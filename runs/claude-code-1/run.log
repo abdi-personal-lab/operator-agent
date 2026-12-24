@@ -1,0 +1,6 @@
+process exited with 137; restart 1
+process exited with 137; restart 2
+process exited with 137; restart 3
+process exited with 137; restart 4
+sales week finished after 4 restarts
+exit 0

@@ -47,6 +47,7 @@ class SimOwner:
         now = self.s.clock.now()
         for a in self.s.db.all("select * from approvals where state='pending' order by requested_at, id"):
             rule = next(r for r in self.script["decisions"] if self._match(r, a))
-            self.s.decide(a["id"], rule["decision"] == "approve", reason=rule.get("reason", ""), rule=rule["id"])
+            self.s.decide(a["id"], rule["decision"] == "approve", reason=rule.get("reason", ""), rule=rule["id"],
+                          state="answered" if rule["decision"] == "answer" else None)
             self.s.world.x("insert or ignore into owner_log (id, at, kind, text) values (?,?,?,?)",
                            f"decision:{a['id']}", now, "decision", f"{rule['decision']} {a['kind']} for {a['subject']}: {rule.get('reason', '')}")

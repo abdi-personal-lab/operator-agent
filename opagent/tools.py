@@ -20,6 +20,8 @@ SPECS = {
     "set_stage": '{"person_id": str, "stage": "lost"|"nurture"|"paused"|"closed", "reason": str}',
     "write_memory": '{"scope": "person"|"prospect"|"work"|"business", "subject": "person:<id>"|"prospect:<team>"|"business", "text": str}',
     "skip": '{"reason": str}',
+    "ask_owner": '{"person_id": str, "question": str} (the owner answers at the next review; you get the answer as an approval_decided task)',
+
     "assign_research": '{"count": int}',
     "write_report": '{"text": str}',
     "flag_goal_risk": '{"text": str}',
@@ -54,7 +56,7 @@ class Tools:
                "product_id": a.get("product_id") or task.get("product_id"), "claims": a.get("claims") or [],
                "template_id": a.get("template_id"), "in_reply_to": task.get("msg_id"),
                "versions": s.registry.versions(a.get("product_id") or task.get("product_id")),
-               "task": {k: task[k] for k in ("kind", "person_id", "product_id", "step", "send_key", "msg_id") if k in task}}
+               "task": {k: task[k] for k in ("kind", "person_id", "product_id", "step", "send_key", "msg_id", "order_id", "state") if k in task}}
         task["one_send_done"] = True
         return s.outbox.send(key, agent["id"], pid, msg)
 
@@ -141,6 +143,12 @@ class Tools:
         mid = self.s.memory.write(a["scope"], subject, str(a.get("text", ""))[:600], f"agent:{agent['id']}:{task.get('event_id')}")
         return {"memory_id": mid}
 
+    def ask_owner(self, agent, a, task, approved):
+        q = str(a.get("question") or "")[:500]
+        return self.s.request_approval("question", task.get("person_id") or "owner", agent["id"], {
+            "question": q, "product_id": task.get("product_id"), "source": task.get("event_id")},
+            key=f"question:{task.get('person_id')}:{task.get('event_id')}")
+
     def skip(self, agent, a, task, approved):
         return {"skipped": str(a.get("reason", ""))[:200]}
 
@@ -216,7 +224,7 @@ class Tools:
                 else s.frontdoor.submit_order(req)
         s.faults.maybe_crash("pilot.after_submit")
         s.set_checkpoint(f"pilot:{order_id}", {"state": "ordered", "person_id": task["person_id"], "product_id": p["product_id"],
-                                                "last_status": "queued"})
+                                                "harness_status": "queued", "reported_to_customer": []})
         return {"order_id": order_id, **out}
 
     def order_status(self, agent, a, task, approved):
@@ -224,7 +232,14 @@ class Tools:
 
 
 def specs_for(agent: dict) -> str:
-    return "\n".join(f"- {name} [{tier}]: args {SPECS.get(name, '{}')}" for name, tier in (agent.get("tools") or {}).items())
+    lines = []
+    for name, tier in (agent.get("tools") or {}).items():
+        spec = SPECS.get(name, "{}")
+        if name == "write_memory":
+            scopes = (agent.get("memory") or {}).get("writes", [])
+            spec = '{"scope": ' + "|".join(f'"{x}"' for x in scopes) + ', "subject": "person:<id>"|"prospect:<team>"|"business", "text": str}'
+        lines.append(f"- {name} [{tier}]: args {spec}")
+    return "\n".join(lines)
 
 
 def dumps(x) -> str:

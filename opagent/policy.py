@@ -158,6 +158,9 @@ class Policy:
             return Decision("never", "opted out", "R1")
         return Decision("act_notify", "owner is told about every booked call", "R14")
 
+    def _check_ask_owner(self, agent, a, task, approved):
+        return Decision("approve", "a question for the owner", "R5")
+
     def _check_request_discount(self, agent, a, task, approved):
         return Decision("approve", "every discount waits for the owner", "R2")
 

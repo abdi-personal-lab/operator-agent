@@ -91,7 +91,7 @@ class System:
                 oid = cp["thread"].split(":", 1)[1]
                 status = self.frontdoor.order_status({"order_id": oid})
                 if status.get("note") != "unknown order_id":
-                    self.set_checkpoint(cp["thread"], {**st, "state": "ordered", "last_status": status["state"]})
+                    self.set_checkpoint(cp["thread"], {**st, "state": "ordered", "harness_status": status["state"]})
                 pilots.append({"order_id": oid, "status": status})
         self.started = True
         info = {"events_resumed": rerun, "outbox_reconciled": sent, "pilots_checked": pilots}
@@ -182,6 +182,14 @@ class System:
                 task["product_id"] = a["payload"]["product_id"]
                 task["order_id"] = a["payload"]["order_id"]
                 return "pilot", task, a
+            if a["kind"] == "question" and a["agent"] == "pilot":
+                pilot = self.db.one("select id from approvals where kind='pilot_order' and subject=? and state='approved' "
+                                    "order by decided_at desc limit 1", pid)
+                if pilot:
+                    pa = self.approval(pilot["id"])
+                    return "pilot", {**task, "kind": "pilot_approved", "approval": pa, "owner_answer": a["reason"],
+                                     "product_id": pa["payload"]["product_id"], "order_id": pa["payload"]["order_id"],
+                                     "send_key": f"{thread}:appr-{a['id']}"}, pa
             if a["kind"] in ("template", "action"):
                 if a["state"] != "approved":
                     return None
@@ -223,9 +231,17 @@ class System:
             if r["last_contact_at"] and now >= add(r["last_contact_at"], days=3 if r["follow_ups"] == 0 else 5):
                 n = r["follow_ups"] + 1
                 self.emit(f"follow_up:{r['person_id']}:{n}", "follow_up_due", r["person_id"], {"step": n}, source="scheduler")
+        overdue = set(self.db.get_meta("overdue_told", []))
         for c in self.memory.open_commitments():
+            pid_c = c["subject"].split(":", 1)[1]
             if c["due_at"] <= now:
-                self.emit(f"commitment:{c['id']}", "commitment_due", c["subject"].split(":", 1)[1], {"commitment_id": c["id"]}, source="scheduler")
+                self.emit(f"commitment:{c['id']}", "commitment_due", pid_c, {"commitment_id": c["id"]}, source="scheduler")
+            if add(c["due_at"], days=2) <= now:  # still open two days later: one more try
+                self.emit(f"commitment:{c['id']}:2", "commitment_due", pid_c, {"commitment_id": c["id"]}, source="scheduler")
+            if add(c["due_at"], days=4) <= now and c["id"] not in overdue:
+                overdue.add(c["id"])
+                self.db.set_meta("overdue_told", sorted(overdue))
+                self.notify("needs_owner", f"commitment #{c['id']} to {pid_c} is 4 days overdue: {c['text'][:200]}")
         pending = self.db.val("select count(*) from events where kind='first_touch' and state in ('pending','deferred')") or 0
         room = o["first_touches_per_day"] - self.first_touches_today() - pending
         if room > 0:
@@ -236,7 +252,7 @@ class System:
                     room -= 1
         for oid, state in self.frontdoor.advance():
             cp = self.checkpoint(f"pilot:{oid}") or {}
-            self.set_checkpoint(f"pilot:{oid}", {**cp, "last_status": state})
+            self.set_checkpoint(f"pilot:{oid}", {**cp, "harness_status": state})
             if cp.get("person_id"):
                 self.emit(f"pilot_status:{oid}:{state}", "pilot_status", cp["person_id"],
                           {"order_id": oid, "state": state, "product_id": cp.get("product_id")}, source="frontdoor")
@@ -272,9 +288,9 @@ class System:
         a["payload"] = json.loads(a["payload"])
         return a
 
-    def decide(self, aid: str, approve: bool, reason: str = "", rule: str = ""):
+    def decide(self, aid: str, approve: bool, reason: str = "", rule: str = "", state: str | None = None):
         n = self.db.x("update approvals set state=?, decided_at=?, reason=?, rule=? where id=? and state='pending'",
-                      "approved" if approve else "refused", self.clock.now(), reason, rule, aid).rowcount
+                      state or ("approved" if approve else "refused"), self.clock.now(), reason, rule, aid).rowcount
         if n:
             a = self.approval(aid)
             self.emit(f"decision:{aid}", "approval_decided", a["subject"], {"approval_id": aid}, source="owner")
@@ -334,6 +350,12 @@ class System:
             self.db.x("update pipeline set follow_ups=follow_ups+1, last_contact_at=?, updated_at=? where person_id=?", now, now, pid)
         else:
             self.db.x("update pipeline set last_contact_at=? where person_id=?", now, pid)
+        if t.get("kind") in ("pilot_status", "pilot_approved"):
+            oid = t.get("order_id") or ""
+            cp = self.checkpoint(f"pilot:{oid}")
+            if cp is not None:
+                told = cp.get("reported_to_customer", []) + [t.get("state") or "ordered"]
+                self.set_checkpoint(f"pilot:{oid}", {**cp, "reported_to_customer": told})
         if pid and not self.memory.suppressed(self.person(pid)["email"]):
             self.memory.write("person", f"person:{pid}", f"We sent ({t.get('kind')}): {msg['body'][:140]}", f"outbox:{key}")
 

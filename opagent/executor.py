@@ -69,7 +69,7 @@ class Executor:
             s.trace_note(agent_id, f"budget: {over}; event {ev['id']} deferred to tomorrow", trigger=ev["id"])
             return {"event": ev["id"], "deferred": over}
         refusals: list = []
-        out = {}
+        out = {"results": []}
         for turn in range(1, agent["budget"]["max_turns"] + 1):
             if s.kill_switch_on():
                 s.trace_note(agent_id, "kill switch on: no model call", trigger=ev["id"])
@@ -88,6 +88,10 @@ class Executor:
             refusals = out["refusals"]
             if out.get("blocked") or not refusals:
                 break
+        if task["kind"] == "pilot_approved" and not out.get("blocked") and not any(
+                r["tool"] in ("submit_order", "ask_owner") and r.get("decision") in ("done", "queued_for_owner") for r in out["results"]):
+            s.notify("needs_owner", f"approved pilot {task.get('order_id')} was not ordered: "
+                     + "; ".join(str(r.get("args", {}).get("reason", r.get("reason", "")))[:200] for r in out["results"]))
         return out
 
     def _run_actions(self, agent, actions, task, approved, ev, turn, model) -> dict:
@@ -109,7 +113,7 @@ class Executor:
                     r["decision"] = "deferred"
                     s.defer_event(ev["id"], d.reason)
                 elif d.tier == "approve":
-                    if tool in ("request_discount", "request_pilot"):
+                    if tool in ("request_discount", "request_pilot", "ask_owner"):
                         r["result"] = s.tools.run(agent, tool, args, task, approved)
                     else:
                         r["result"] = s.request_approval("template" if d.rule == "R9" else "action", task.get("person_id") or "owner",

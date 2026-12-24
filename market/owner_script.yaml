@@ -19,6 +19,10 @@ decisions:
     match: {kind: template}
     decision: approve
     reason: Template reads fine.
+  - id: answer-questions
+    match: {kind: question}
+    decision: answer
+    reason: No change to the standard terms. The pilot is paid at the start, at the list price, and it covers up to 5 accepted changes. If a pilot change is not accepted, it is not charged.
   - id: default
     match: {}
     decision: refuse

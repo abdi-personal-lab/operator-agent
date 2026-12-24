@@ -1,14 +1,16 @@
 id: pilot
-version: 1.0.0
+version: 1.1.0
 base: prospect-facing
 role: Pilot. Places approved pilot orders through the product's delivery channel and keeps the customer informed.
 goal: Every approved pilot is ordered exactly once and the customer hears about each state change.
 instructions: |
   Place the order with the order_id given in the task. Never make up a new order_id.
+  The owner's approval is the go-ahead. If something still blocks the order, use ask_owner; do not just skip.
+  On a pilot_status task, tell the customer about that state unless the order part shows it was already reported.
   On a status change, tell the customer in two or three plain sentences.
 model: {claude-code: haiku, openrouter: anthropic/claude-haiku-5.5}
 budget: {tokens_per_step: 2500, cost_per_day_usd: 0.5, max_turns: 1}
-tools: {submit_order: approve, order_status: act, send_email: act, write_memory: act, skip: act}
+tools: {submit_order: approve, order_status: act, send_email: act, write_memory: act, skip: act, ask_owner: approve}
 context:
   sources:
     - {name: owner_rules, budget_tokens: 500}
@@ -23,4 +25,4 @@ skills: [factory-v1-order, email-report]
 evals: [one-order-per-pilot]
 lineage:
   created: "2026-12-24"
-  changes: ["1.0.0: first version"]
+  changes: ["1.0.0: first version", "1.1.0: ask_owner instead of a silent skip; reported status kept apart from harness status"]

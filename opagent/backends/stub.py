@@ -131,6 +131,8 @@ class StubBackend:
                 price = next(iter(offer["pricing"]["items"].values()))["amount"]
                 return [mail(f"Hi {first}, Abdi has looked at your request. He cannot offer a discount, so the list price "
                              f"stands: ${price:,} for the pilot. I am glad to answer any other question.")]
+            if a["kind"] == "question" and a["state"] == "answered":
+                return [mail(f"Hi {first}, Abdi has answered: {a['reason']}")]
             if a["kind"] == "pilot_order" and a["state"] == "refused":
                 return [mail(f"Hi {first}, Abdi can run the pilot at most 2 changes a day. Would 2 changes a day work for you?")]
             return [{"tool": "skip", "args": {"reason": "nothing to tell the person"}}]
