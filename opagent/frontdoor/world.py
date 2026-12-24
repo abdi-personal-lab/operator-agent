@@ -15,6 +15,10 @@ import threading
 
 from .mcpclient import McpClient, McpError
 
+#: A world write may take this long; stop waits STOP_WAIT_S for it (stop has 15 s).
+WRITE_TIMEOUT_S = 8.0
+STOP_WAIT_S = 11.0
+
 RETRYABLE = ("service_unavailable", "unavailable", "timeout", "temporarily")
 
 
@@ -113,14 +117,18 @@ class Writer:
             if self.is_stopped():
                 return "stopped", None
             self.calls.append((tool, key))
-            status, resp = self.door.call(tool, args)
+            status, resp = self.door.call(tool, args, timeout=WRITE_TIMEOUT_S)
         self.faults("after_call", key, event_id)
         self.store.finish_write(self.run_id, key, {"ok": "done", "refused": "refused"}.get(status, "retry"), resp)
         return status, resp
 
-    def stop(self, wait_s: float = 10.0) -> int:
-        """Set the flag, then wait until no write is in flight. Returns the writes left undone."""
+    def stop(self, wait_s: float = 10.0) -> tuple[bool, int]:
+        """Set the flag, then wait until no write is in flight. Returns (no write in flight any more,
+        writes left undone). A write call times out after WRITE_TIMEOUT_S, below wait_s, so a slow
+        world cannot keep a write open past the stop answer."""
         self.stopped = True
-        if self.gate.acquire(timeout=wait_s):
+        quiet = self.gate.acquire(timeout=wait_s)
+        if quiet:
             self.gate.release()
-        return self.store.val("select count(*) from fd_writes where run_id=? and state in ('intent','retry')", self.run_id)
+        left = self.store.val("select count(*) from fd_writes where run_id=? and state in ('intent','retry')", self.run_id)
+        return quiet, left

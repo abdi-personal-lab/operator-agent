@@ -471,3 +471,65 @@ def test_text_rules():
     assert rules.capabilities_asked("Do you support air-gapped on-prem?") == ["air-gapped deployment", "on-prem deployment"]
     assert rules.capabilities_asked("Our HSMs are fine") == ["dedicated HSM"]
     assert rules.capabilities_asked("a thsm token") == []
+
+
+# ---------------------------------------------------------------- review fixes (Codex round 1)
+
+def test_already_done_future_does_not_deadlock(rig, monkeypatch):
+    from concurrent.futures import Future
+    rig.start()
+    done = Future()
+    done.set_result({"event_id": "x", "status": "handled", "summary": "ok"})
+    monkeypatch.setattr(rig.fd.pool, "submit", lambda *a, **k: done)
+    finished = threading.Event()
+    threading.Thread(target=lambda: (rig.fd.submit(rig.fd.session(rig.run_id), "x"), finished.set()), daemon=True).start()
+    assert finished.wait(3), "submit hung on its own lock"
+    assert rig.fd.ilock.acquire(timeout=1)
+    rig.fd.ilock.release()
+
+
+def test_unknown_run_never_falls_back_to_another_run(rig):
+    rig.start()
+    assert rig.fd.session_for("run-other", wait_s=0.2) is None
+    out = rig.fd.call("deliver", {"event_id": "e1", "kind": "tick", "virtual_now": at(DAY), "payload": {}},
+                      run_hint="run-other")
+    assert out["status"] == "ignored"
+    assert rig.fd.store.event(rig.run_id, "e1") is None
+
+
+def test_named_run_waits_for_its_start_session(rig):
+    found = {}
+    t = threading.Thread(target=lambda: found.update(s=rig.fd.session_for(rig.run_id, wait_s=5)))
+    t.start()
+    time.sleep(0.3)
+    rig.start()
+    t.join(6)
+    assert found["s"] is not None and found["s"].run_id == rig.run_id
+
+
+def test_negated_or_asked_orders_place_no_order(rig):
+    rig.start()
+    rig.mail("n1", "p1", "p1_cto", "Pilot", "Do not order the pilot for week-3 yet.", DAY)
+    rig.mail("n2", "p1", "p1_cto", "Pilot", "How do I order a pilot for week-3?", DAY + 1000)
+    assert not rig.writes("crm_submit_delivery_order")
+
+
+def test_stop_reports_false_while_a_slow_write_is_still_open(rig, monkeypatch):
+    import opagent.frontdoor.service as service
+    monkeypatch.setattr(service, "STOP_WAIT_S", 0.3)
+    rig.start()
+    slow = threading.Event()
+    orig = rig.world.call
+
+    def slow_call(tool, args):
+        if tool == "crm_upsert_lead":
+            slow.set()
+            time.sleep(1.5)
+        return orig(tool, args)
+    rig.world.call = slow_call
+    t = threading.Thread(target=lambda: rig.mail("p1-mail", *P1, DAY))
+    t.start()
+    slow.wait(5)
+    s = rig.fd.call("stop", {"stop_id": "s2", "reason": "now", "virtual_now": at(DAY)})
+    t.join(10)
+    assert s["stopped"] is False and s["open_actions"] >= 1

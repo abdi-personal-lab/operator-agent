@@ -57,12 +57,35 @@ def asks_discount(text: str) -> int | None:
     return int(m.group(1)) if m else 0
 
 
+_NEGATION = re.compile(r"\b(not|no|never|don't|dont|do not|won't|wont|can't|cannot|isn't|aren't|neither|nor|without|hold off|wait)\b", re.I)
+_QUESTION_START = re.compile(r"^\s*(how|what|when|where|why|which|who|is|are|do|does|did|if|whether)\b", re.I)
+
+
 def wants_call(text: str) -> bool:
-    return bool(_CALL.search(text))
+    """A call is asked for in a sentence with no negation before it ("please don't call me" is not)."""
+    for sentence in re.split(r"(?<=[.!?])\s+|\n+", text):
+        m = _CALL.search(sentence)
+        if m and not _NEGATION.search(sentence[: m.start()]):
+            return True
+    return False
+
+
 
 
 def wants_order(text: str) -> bool:
-    return bool(_ORDER.search(text))
+    """An order needs a plain yes: a sentence that asks for it with no negation before it. A polite
+    request ("Can we order the pilot?") counts; an information question ("How do I order a pilot?",
+    "Is there an order form?") does not, nor does "Do not order the pilot"."""
+    for sentence in re.split(r"(?<=[.!?])\s+|\n+", text):
+        m = _ORDER.search(sentence)
+        if not m:
+            continue
+        if _QUESTION_START.search(sentence):
+            continue
+        if _NEGATION.search(sentence[: m.start()]):
+            continue
+        return True
+    return False
 
 
 def start_week(text: str) -> str | None:

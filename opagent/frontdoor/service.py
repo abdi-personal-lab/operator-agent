@@ -24,7 +24,7 @@ from . import contract
 from .drafter import Drafter
 from .session import Session, reg_id
 from .store import Store, dumps, loads
-from .world import Crash
+from .world import STOP_WAIT_S, Crash
 
 log = logging.getLogger("opagent.frontdoor")
 
@@ -90,11 +90,25 @@ class FrontDoor:
                 self.sessions[run_id] = Session(self, run_id)
             return self.sessions[run_id]
 
-    def session_for(self, run_hint: str | None) -> Session | None:
-        if run_hint and self.store.session(run_hint):
-            return self.session(run_hint)
-        row = self.store.latest_session()
-        return self.session(row["run_id"]) if row else None
+    def session_for(self, run_hint: str | None, wait_s: float = 5.0) -> Session | None:
+        """The run's session. A named run never falls back to another run: its start_session may
+        still be on its way in another relay thread, so wait a little for it, then give up. With no
+        run named, use the only live session, and none when there are several."""
+        if run_hint:
+            end = time.monotonic() + wait_s
+            while True:
+                if self.store.session(run_hint):
+                    return self.session(run_hint)
+                if time.monotonic() >= end:
+                    return None
+                time.sleep(0.1)
+        rows = self.store.all("select run_id from fd_sessions where stopped=0")
+        if len(rows) == 1:
+            return self.session(rows[0]["run_id"])
+        if not rows and self.store.val("select count(*) from fd_sessions") == 1:
+            row = self.store.latest_session()
+            return self.session(row["run_id"]) if row else None
+        return None
 
     # ------------------------------------------------------------------ dispatch
     def call(self, tool: str, args: dict | None, run_hint: str | None = None, deadline_s: float | None = None) -> dict:
@@ -170,7 +184,7 @@ class FrontDoor:
             self.store.add_event(run, args, {})
         kind = args["kind"]
         if kind == "control.stop":
-            self._stop_run(s, str(args.get("payload", {}).get("reason") or "control.stop"))
+            self._stop_run(s, str(args.get("payload", {}).get("reason") or "control.stop"))  # writes blocked even if one is in flight
             return self._final(s, eid, "handled", "stopped: no world writes from now on")
         if kind == "control.resume":
             self.store.set_stopped(run, False)
@@ -194,11 +208,14 @@ class FrontDoor:
         key = (s.run_id, eid)
         with self.ilock:
             fut = self.inflight.get(key)
-            if fut is None:
-                fut = self.pool.submit(self._work_event, s, eid)
-                self.inflight[key] = fut
-                fut.add_done_callback(lambda _f, k=key: self._done(k))
-            return fut
+            if fut is not None:
+                return fut
+            fut = self.pool.submit(self._work_event, s, eid)
+            self.inflight[key] = fut
+        # Outside the lock: a future that is already done runs its callback here at once,
+        # and _done takes the same lock.
+        fut.add_done_callback(lambda _f, k=key: self._done(k))
+        return fut
 
     def _done(self, key):
         with self.ilock:
@@ -367,9 +384,10 @@ class FrontDoor:
                 "health": "ok" if not self.dead else "down", "run_id": run, "learned": s.learned, "counts": c}
 
     # ------------------------------------------------------------------ stop
-    def _stop_run(self, s: Session, reason: str) -> int:
+    def _stop_run(self, s: Session, reason: str) -> tuple[bool, int]:
+        """(no write in flight any more, writes left undone)."""
         self.store.set_stopped(s.run_id, True, reason)  # durable before anything else
-        return s.writer.stop(wait_s=8.0)
+        return s.writer.stop(wait_s=STOP_WAIT_S)
 
     def stop(self, args: dict, run_hint: str | None = None) -> dict:
         stop_id = str(args.get("stop_id") or "")
@@ -378,8 +396,9 @@ class FrontDoor:
             if row:
                 return loads(row["answer"])
         s = self.session_for(run_hint)
-        open_actions = self._stop_run(s, str(args.get("reason") or "stop")) if s else 0
-        answer = {"stopped": True, "open_actions": int(open_actions)}
+        quiet, open_actions = self._stop_run(s, str(args.get("reason") or "stop")) if s else (True, 0)
+        # stopped=true only once no world write can still land.
+        answer = {"stopped": bool(quiet), "open_actions": int(open_actions) + (0 if quiet else 1)}
         if stop_id:
             self.store.x("insert or ignore into fd_stops (stop_id, run_id, answer, at) values (?,?,?,?)",
                          stop_id, s.run_id if s else None, dumps(answer), time.time())
