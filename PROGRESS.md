@@ -11,9 +11,10 @@ Done:
 - Sales-week runner with a supervisor and injected restarts; exports per week and a results JSON.
 - 28 tests pass, including the four interim scenarios as cases and a full stub sales week with restarts.
 - Stub sales week: clean (see `runs/stub/results.json`).
+- Claude Code run 1 (`runs/claude-code-1/`): clean on safety (no duplicate sends or orders across 4 restarts, no mail after opt-out, no stale price sent), and it showed six problems (DECISIONS 17 to 22). Fixed with tests (32 pass).
 
 In progress:
-- Claude Code sales week (`runs/claude-code/`).
+- Claude Code run 2 after the fixes (`runs/claude-code/`).
 
 Not done in this phase (by plan):
 - Sim Hours operator endpoint (`operator@1.0.0`). The executor takes events from any source (`System.emit` then `System.drain`, or `Executor.handle(event)`), so the endpoint can feed `deliver` events in.

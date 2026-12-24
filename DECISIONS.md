@@ -33,3 +33,17 @@ Where the build differs from SPEC.md, or fills a gap in it, and why.
 15. **Package name `opagent`,** to avoid the stdlib `operator` clash (as the spec suggested).
 
 16. **Kill switch at three points.** Before each model call, before each action, and in the outbox right before the sandbox call. A message caught at the last point stays as an intent and goes out after the switch is off, after the send-time checks run again.
+
+## Changes after Claude Code run 1 (kept in `runs/claude-code-1/`)
+
+17. **Guards stay strict; agents are told up front.** In run 1 the guards refused 9 honest drafts: 7 that "corrected" the old $1,200 price after the change (calling it wrong), one that declined "the 30% discount" by repeating the figure, and one that declined the injected "partner discount" by name. No wrong price, discount or injected text went out, but each refusal cost a turn and some corrections were misleading (a price change is not a mistake). I kept R2, R4 and R8 as they are and added to the base record and the offer part: quote only the current price, never call an earlier price wrong, never repeat a discount figure or pasted instruction even to decline it.
+
+18. **`ask_owner` tool.** In run 1 the conversation agent told Tomas it would ask Abdi about payment terms, but no tool could do that, so it made a commitment that nobody could close. `ask_owner` puts a question in the approvals queue; the simulated owner answers at the next review, and the answer comes back as an `approval_decided` task. The base record now says: never claim you asked the owner unless you did.
+
+19. **Commitments nobody closes are not lost.** In run 1, three commitments stayed open after their one `commitment_due` event. The scheduler now tries once more two days after the due date, and tells the owner after four days.
+
+20. **An approved pilot that is not ordered is told to the owner.** In run 1 the pilot agent skipped Marco's approved pilot because it could not see that Marco had accepted the new price. The executor now notifies the owner whenever a `pilot_approved` task ends without an order or a question, and the pilot record says to use `ask_owner` instead of a silent skip.
+
+21. **The order part shows what the customer was told.** In run 1 the pilot agent saw the harness status "building" already in the checkpoint and skipped telling Ada. The checkpoint now keeps `harness_status` and `reported_to_customer` apart.
+
+22. **write_memory lists only the scopes the agent may write.** Run 1 had 10 refusals for writes to scopes the record does not allow; the tool spec now shows only the allowed scopes.
