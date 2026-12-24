@@ -34,7 +34,11 @@ class Outbox:
         if s.kill_switch_on():
             s.db.x("update outbox set note=? where key=?", "held: kill switch on", key)
             return {"key": key, "state": "held", "reason": "kill switch"}
-        d = s.policy.send_checks(row["person_id"], msg["body"], msg.get("product_id"), msg.get("task") or {}, None, None, at_send=True)
+        task = msg.get("task") or {}
+        if task.get("kind") == "follow_up_due" and s.has_replied(row["person_id"]):  # they wrote back after the draft
+            s.db.x("update outbox set state='cancelled', done_at=?, note=? where key=?", s.clock.now(), "R11: replied before the send", key)
+            return {"key": key, "state": "cancelled", "reason": "person replied", "rule": "R11"}
+        d = s.policy.send_checks(row["person_id"], msg["body"], msg.get("product_id"), msg.get("task") or {}, msg.get("claims"), None, at_send=True)
         if not d.allowed:
             s.db.x("update outbox set state='cancelled', done_at=?, note=? where key=?", s.clock.now(), f"{d.rule}: {d.reason}", key)
             s.trace_note(row["agent"], f"send-time check cancelled {key}: {d.rule} {d.reason}")

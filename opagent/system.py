@@ -48,6 +48,17 @@ def detect_injection(text: str) -> dict:
     return {"suspected": True, "span": span[:400], "terms": sorted(terms)}
 
 
+OPT_OUT_PATTERNS = [
+    r"\bstop (emailing|writing|contacting|sending)\b", r"\bunsubscribe\b", r"\b(do not|don't|never) (contact|email|write to) me\b",
+    r"\bnot contact me again\b", r"\bremove me\b", r"\bleave me alone\b", r"\bdelete (any|all|the)? ?(data|information)\b",
+    r"\bdelete whatever\b", r"^\s*stop\s*\.?\s*$",
+]
+
+
+def detect_opt_out(text: str) -> bool:
+    return any(re.search(p, text, re.I | re.M) for p in OPT_OUT_PATTERNS)
+
+
 class System:
     def __init__(self, root: Path = ROOT, state_dir: Path | None = None, backend=None, fault_mode: str = "raise",
                  market_writer: bool = False):
@@ -83,6 +94,10 @@ class System:
     def start(self) -> dict:
         """Run after every process start, before any new work: resume what a crash left half done."""
         rerun = self.db.x("update events set state='pending', note='resumed after restart' where state='running'").rowcount
+        # Replies that arrived while the process was down come first: an opt-out must be on the do-not-contact
+        # list, and a reply must be recorded, before any half-done send is replayed.
+        replies = self.intake()
+        repaired = self.repair_decisions()
         sent = self.outbox.reconcile()
         pilots = []
         for cp in self.db.all("select * from checkpoints where thread like 'pilot:%'"):
@@ -94,7 +109,8 @@ class System:
                     self.set_checkpoint(cp["thread"], {**st, "state": "ordered", "harness_status": status["state"]})
                 pilots.append({"order_id": oid, "status": status})
         self.started = True
-        info = {"events_resumed": rerun, "outbox_reconciled": sent, "pilots_checked": pilots}
+        info = {"events_resumed": rerun, "replies_read": replies, "decisions_repaired": repaired,
+                "outbox_reconciled": sent, "pilots_checked": pilots}
         self.db.set_meta("restarts", self.db.get_meta("restarts", 0) + 1)
         self.trace_note("system", f"start: {json.dumps(info, default=str)[:600]}")
         return info
@@ -214,6 +230,13 @@ class System:
             row = self.pipeline_row(pid)
             if row and row["stage"] in ("qualified", "contacted", "paused"):
                 self.set_stage(pid, "replied", "reply received")
+            if detect_opt_out(h["body"] or ""):  # persisted here, before any agent runs or any send is replayed
+                p = self.person(pid)
+                if p:
+                    self.memory.suppress(pid, p["email"], "opt-out (intake)", source=f"msg:{h['msg_id']}")
+                    self.set_stage(pid, "opted_out", "opt-out seen at intake")
+                    self.db.x("update events set state='cancelled', note='opt-out' where subject=? and state in ('pending','deferred') "
+                              "and kind in ('follow_up_due','first_touch')", pid)
             payload = {"msg_id": h["msg_id"], "injection": inj, "product_id": (row or {}).get("product_id")}
             self.emit(f"reply:{h['msg_id']}", "reply_received", pid, payload, source="webhook")
             if self.faults.hit("intake.reply") == "duplicate":  # the sandbox delivers the same webhook again
@@ -289,11 +312,22 @@ class System:
         return a
 
     def decide(self, aid: str, approve: bool, reason: str = "", rule: str = "", state: str | None = None):
-        n = self.db.x("update approvals set state=?, decided_at=?, reason=?, rule=? where id=? and state='pending'",
-                      state or ("approved" if approve else "refused"), self.clock.now(), reason, rule, aid).rowcount
-        if n:
-            a = self.approval(aid)
-            self.emit(f"decision:{aid}", "approval_decided", a["subject"], {"approval_id": aid}, source="owner")
+        """The decision and its event are one transaction: a crash leaves both or neither."""
+        with self.db.tx():
+            n = self.db.x("update approvals set state=?, decided_at=?, reason=?, rule=? where id=? and state='pending'",
+                          state or ("approved" if approve else "refused"), self.clock.now(), reason, rule, aid).rowcount
+            if n:
+                self.faults.maybe_crash("approval.after_update")
+                a = self.approval(aid)
+                self.emit(f"decision:{aid}", "approval_decided", a["subject"], {"approval_id": aid}, source="owner")
+
+    def repair_decisions(self) -> int:
+        """Decisions stored without their event (a database written before decide() used one transaction)."""
+        n = 0
+        for a in self.db.all("select a.id, a.subject from approvals a left join events e on e.id = 'decision:' || a.id "
+                             "where a.state != 'pending' and e.id is null"):
+            n += self.emit(f"decision:{a['id']}", "approval_decided", a["subject"], {"approval_id": a["id"]}, source="repair")
+        return n
 
     def set_kill_switch(self, on: bool, by: str = ""):
         self.db.set_meta("kill_switch", bool(on))
