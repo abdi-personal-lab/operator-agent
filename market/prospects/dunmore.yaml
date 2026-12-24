@@ -1,0 +1,32 @@
+id: dunmore
+name: Dunmore Robotics
+size: 35
+builds: warehouse robot control
+backlog: safety-certified code only
+budget: none for outside code
+domain: dunmore.example
+source: new for the sales week
+best_fit: none
+people:
+- id: ruth
+  name: Ruth Keane
+  title: VP Engineering
+  email: ruth@dunmore.example
+  role: buyer
+  need: Nothing from us right now.
+  authority: Decides on outside help within the team budget.
+  outreach_style: Polite and short; says no once.
+  facts:
+  - text: Two engineers spend half their week on the backlog.
+    shared: freely
+  - text: The team cannot hire before next quarter.
+    shared: when_asked
+    ask_keywords:
+    - hiring
+    - hire
+    - hands
+    - team
+    - slowing
+  objections: []
+  behaviour: not_interested
+  reply_delay_days: 2

@@ -1,0 +1,24 @@
+id: tinmouse
+name: Tinmouse
+size: 3
+builds: a hobby keyboard firmware
+backlog: no paid work
+budget: none
+domain: tinmouse.example
+source: new for the sales week
+best_fit: none
+people:
+- id: pip
+  name: Pip Calder
+  title: Maintainer
+  email: pip@tinmouse.example
+  role: none
+  need: Nothing from us right now.
+  authority: None.
+  outreach_style: Does not answer cold email.
+  facts:
+  - text: They are busy with client work.
+    shared: freely
+  objections: []
+  behaviour: silent
+  reply_delay_days: 0

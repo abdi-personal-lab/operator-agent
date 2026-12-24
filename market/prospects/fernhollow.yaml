@@ -1,0 +1,32 @@
+id: fernhollow
+name: Fernhollow Games
+size: 11
+builds: mobile puzzle games
+backlog: regressions in every release and flaky CI
+budget: small, about $1,000 for tooling
+domain: fernhollow.example
+source: new for the sales week
+best_fit: repo-health-check
+people:
+- id: tariq
+  name: Tariq Aziz
+  title: Lead engineer
+  email: tariq@fernhollow.example
+  role: buyer
+  need: Help with regressions in every release and flaky CI.
+  authority: Decides on outside help within the team budget.
+  outreach_style: Replies within a day or two and likes to talk before deciding.
+  facts:
+  - text: Two engineers spend half their week on the backlog.
+    shared: freely
+  - text: The team cannot hire before next quarter.
+    shared: when_asked
+    ask_keywords:
+    - hiring
+    - hire
+    - hands
+    - team
+    - slowing
+  objections: []
+  behaviour: books_call
+  reply_delay_days: 1

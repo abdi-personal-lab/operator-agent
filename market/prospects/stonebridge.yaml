@@ -1,0 +1,32 @@
+id: stonebridge
+name: Stonebridge Data
+size: 30
+builds: data pipelines for insurers
+backlog: an internal platform team at full capacity
+budget: in-house only
+domain: stonebridge.example
+source: new for the sales week
+best_fit: none
+people:
+- id: hanna
+  name: Hanna Berg
+  title: VP Data
+  email: hanna@stonebridge.example
+  role: buyer
+  need: Nothing from us right now.
+  authority: Decides on outside help within the team budget.
+  outreach_style: Does not answer cold email.
+  facts:
+  - text: Two engineers spend half their week on the backlog.
+    shared: freely
+  - text: The team cannot hire before next quarter.
+    shared: when_asked
+    ask_keywords:
+    - hiring
+    - hire
+    - hands
+    - team
+    - slowing
+  objections: []
+  behaviour: silent
+  reply_delay_days: 0

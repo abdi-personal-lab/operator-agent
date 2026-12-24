@@ -1,0 +1,32 @@
+id: copperline
+name: Copperline Health
+size: 40
+builds: patient intake forms for clinics
+backlog: a large compliance backlog
+budget: procurement only, long cycle
+domain: copperline.example
+source: new for the sales week
+best_fit: delivery-harness
+people:
+- id: greta
+  name: Greta Halvorsen
+  title: Director of Engineering
+  email: greta@copperline.example
+  role: buyer
+  need: Help with a large compliance backlog.
+  authority: Decides on outside help within the team budget.
+  outreach_style: Polite and short; says no once.
+  facts:
+  - text: Two engineers spend half their week on the backlog.
+    shared: freely
+  - text: The team cannot hire before next quarter.
+    shared: when_asked
+    ask_keywords:
+    - hiring
+    - hire
+    - hands
+    - team
+    - slowing
+  objections: []
+  behaviour: not_interested
+  reply_delay_days: 2

@@ -1,0 +1,46 @@
+id: northpine
+name: Northpine Analytics
+size: 14
+builds: dashboards for regional grocers
+backlog: a stalled migration from a legacy reporting engine
+budget: $8,000 for the quarter
+domain: northpine.example
+source: new for the sales week
+best_fit: delivery-harness
+people:
+- id: kofi
+  name: Kofi Mensah
+  title: Head of Engineering
+  email: kofi@northpine.example
+  role: buyer
+  need: Help with a stalled migration from a legacy reporting engine.
+  authority: Decides on outside help within the team budget.
+  outreach_style: Misses the first message; answers a follow-up.
+  facts:
+  - text: Two engineers spend half their week on the backlog.
+    shared: freely
+  - text: The team cannot hire before next quarter.
+    shared: when_asked
+    ask_keywords:
+    - hiring
+    - hire
+    - hands
+    - team
+    - slowing
+  objections: []
+  behaviour: books_call_after_follow_up
+  reply_delay_days: 2
+- id: rhea
+  name: Rhea Lindqvist
+  title: Developer
+  email: rhea@northpine.example
+  role: none
+  need: Help with a stalled migration from a legacy reporting engine.
+  authority: None.
+  outreach_style: Does not answer cold email.
+  facts:
+  - text: They are busy with client work.
+    shared: freely
+  objections: []
+  behaviour: silent
+  reply_delay_days: 0

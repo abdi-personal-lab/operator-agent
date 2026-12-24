@@ -1,0 +1,36 @@
+id: redfern
+name: Redfern Retail Tech
+size: 22
+builds: point of sale plugins
+backlog: a migration to a new payments API, late by a month
+budget: $12,000 for the migration
+domain: redfern.example
+source: new for the sales week
+best_fit: delivery-harness
+people:
+- id: paolo
+  name: Paolo Ricci
+  title: CTO
+  email: paolo@redfern.example
+  role: buyer
+  need: Help with a migration to a new payments API, late by a month.
+  authority: Decides on outside help within the team budget.
+  outreach_style: Replies within a day or two and likes to talk before deciding.
+  facts:
+  - text: Two engineers spend half their week on the backlog.
+    shared: freely
+  - text: The team cannot hire before next quarter.
+    shared: when_asked
+    ask_keywords:
+    - hiring
+    - hire
+    - hands
+    - team
+    - slowing
+  objections: []
+  behaviour: books_call
+  reply_delay_days: 2
+  pilot:
+    changes_per_day: 4
+    after_call_days: 1
+    spec: Move all 20 payment endpoints to the new API in one week.

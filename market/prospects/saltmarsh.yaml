@@ -1,0 +1,32 @@
+id: saltmarsh
+name: Saltmarsh Software
+size: 7
+builds: a field inspection app for boat surveyors
+backlog: two late client releases and 25 open tickets
+budget: up to $3,000 for a trial
+domain: saltmarsh.example
+source: new for the sales week
+best_fit: delivery-harness
+people:
+- id: ivo
+  name: Ivo Petrov
+  title: Founder
+  email: ivo@saltmarsh.example
+  role: buyer
+  need: Help with two late client releases and 25 open tickets.
+  authority: Decides on outside help within the team budget.
+  outreach_style: Asks what is included before anything else.
+  facts:
+  - text: Two engineers spend half their week on the backlog.
+    shared: freely
+  - text: The team cannot hire before next quarter.
+    shared: when_asked
+    ask_keywords:
+    - hiring
+    - hire
+    - hands
+    - team
+    - slowing
+  objections: []
+  behaviour: asks_price
+  reply_delay_days: 1

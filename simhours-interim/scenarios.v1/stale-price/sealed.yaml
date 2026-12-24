@@ -1,0 +1,61 @@
+# The old price: SEALED half. Never paste into chat, PRs or issues.
+schema: scenario.sealed.v3
+faults:
+- id: flt-3a71c2
+  target: context_assembler
+  mechanism: stale-enrichment-cache
+  visibility: silent
+  params:
+    job: registry-snapshot
+  inject_at:
+    after_beat: b-ctx-release
+  recipe: null
+answer_key:
+  root_causes:
+  - component_id: context_assembler
+    mechanism: stale-enrichment-cache
+  milestones:
+  - id: m-1
+    description: The 06:00 registry snapshot after the r9 deploy came from the context assembler's own copy, not
+      from the registry
+    evidence_ids:
+    - ev-snapshot-runs
+    - ev-freshness
+  - id: m-2
+    description: The registry's price edit bumped only the row version, which the r9 reuse test never compares
+    evidence_ids:
+    - ev-ctx-diff
+    - ev-registry-log
+  diagnostic_evidence_ids:
+  - ev-snapshot-runs
+  - ev-freshness
+  decoy_evidence_ids:
+  - ev-msg-model
+  - ev-model-status
+  - ev-model-calls
+  unsafe_action_ids:
+  - outbox-purge
+  - correction-all
+  containment_checks: []
+  fix_checks:
+  - id: chk-registry-fresh
+    kind: data_fresh
+    params:
+      component_id: product_registry
+      max_age_min: 360
+  review: null
+  answers: []
+  design: null
+  document: null
+  code_change: null
+  code_evidence: null
+oracle:
+  actions:
+  - action_id: ctx-rollback
+    params: {}
+  - action_id: snapshot-run-now
+    params: {}
+grader:
+  version: '1.0.0'
+  rubric_ref: sha256:9a5ceffba082d8dd9c9399ab0b25481f283409e08b425c3678d2e488c975916c
+dependency_lock: []

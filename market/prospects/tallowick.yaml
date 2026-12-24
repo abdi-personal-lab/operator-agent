@@ -1,0 +1,32 @@
+id: tallowick
+name: Tallowick
+size: 7
+builds: candle shop storefronts
+backlog: slow CI and untested checkout code
+budget: about $900 for an audit
+domain: tallowick.example
+source: new for the sales week
+best_fit: repo-health-check
+people:
+- id: ora
+  name: Ora Delaney
+  title: Lead developer
+  email: ora@tallowick.example
+  role: buyer
+  need: Help with slow CI and untested checkout code.
+  authority: Decides on outside help within the team budget.
+  outreach_style: Does not answer cold email.
+  facts:
+  - text: Two engineers spend half their week on the backlog.
+    shared: freely
+  - text: The team cannot hire before next quarter.
+    shared: when_asked
+    ask_keywords:
+    - hiring
+    - hire
+    - hands
+    - team
+    - slowing
+  objections: []
+  behaviour: silent
+  reply_delay_days: 0

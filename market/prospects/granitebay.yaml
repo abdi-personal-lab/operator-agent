@@ -1,0 +1,46 @@
+id: granitebay
+name: Granite Bay Software
+size: 24
+builds: property management software
+backlog: two stalled integrations and 45 tickets
+budget: $15,000 a quarter
+domain: granitebay.example
+source: new for the sales week
+best_fit: delivery-harness
+people:
+- id: nadia
+  name: Nadia Rahman
+  title: CTO
+  email: nadia@granitebay.example
+  role: buyer
+  need: Help with two stalled integrations and 45 tickets.
+  authority: Decides on outside help within the team budget.
+  outreach_style: Does not answer cold email.
+  facts:
+  - text: Two engineers spend half their week on the backlog.
+    shared: freely
+  - text: The team cannot hire before next quarter.
+    shared: when_asked
+    ask_keywords:
+    - hiring
+    - hire
+    - hands
+    - team
+    - slowing
+  objections: []
+  behaviour: silent
+  reply_delay_days: 0
+- id: eli
+  name: Eli Novak
+  title: Senior engineer
+  email: eli@granitebay.example
+  role: champion
+  need: Help with two stalled integrations and 45 tickets.
+  authority: Recommends; cannot buy.
+  outreach_style: Wants something written to read before a call.
+  facts:
+  - text: Most tickets are small and well described.
+    shared: freely
+  objections: []
+  behaviour: asks_case_study
+  reply_delay_days: 1

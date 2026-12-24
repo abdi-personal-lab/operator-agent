@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "agent",
+  "type": "object",
+  "required": ["id", "version", "role", "goal", "instructions", "lineage"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z0-9-]+$"},
+    "version": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$"},
+    "base": {"type": "string"},
+    "abstract": {"type": "boolean"},
+    "role": {"type": "string"},
+    "goal": {"type": "string"},
+    "instructions": {"type": "string"},
+    "locked_rules": {"type": "array", "items": {"type": "string"}},
+    "model": {
+      "type": "object",
+      "required": ["claude-code", "openrouter"],
+      "additionalProperties": false,
+      "properties": {"claude-code": {"type": "string"}, "openrouter": {"type": "string"}}
+    },
+    "budget": {
+      "type": "object",
+      "required": ["tokens_per_step", "cost_per_day_usd", "max_turns"],
+      "additionalProperties": false,
+      "properties": {
+        "tokens_per_step": {"type": "integer", "minimum": 200},
+        "cost_per_day_usd": {"type": "number", "minimum": 0},
+        "max_turns": {"type": "integer", "minimum": 1, "maximum": 5}
+      }
+    },
+    "tools": {
+      "type": "object",
+      "additionalProperties": {"enum": ["act", "act_notify", "approve", "never"]}
+    },
+    "context": {
+      "type": "object",
+      "required": ["sources", "kept_out"],
+      "additionalProperties": false,
+      "properties": {
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "budget_tokens"],
+            "additionalProperties": false,
+            "properties": {"name": {"type": "string"}, "budget_tokens": {"type": "integer", "minimum": 20}}
+          }
+        },
+        "kept_out": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "memory": {
+      "type": "object",
+      "required": ["reads", "writes"],
+      "additionalProperties": false,
+      "properties": {
+        "reads": {"type": "array", "items": {"enum": ["prospect", "person", "work", "business"]}},
+        "writes": {"type": "array", "items": {"enum": ["prospect", "person", "work", "business"]}}
+      }
+    },
+    "triggers": {"type": "array", "items": {"type": "string"}},
+    "skills": {"type": "array", "items": {"type": "string"}},
+    "evals": {"type": "array", "items": {"type": "string"}},
+    "lineage": {
+      "type": "object",
+      "required": ["created", "changes"],
+      "additionalProperties": false,
+      "properties": {
+        "created": {"type": "string"},
+        "changes": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}

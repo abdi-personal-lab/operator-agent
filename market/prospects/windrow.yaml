@@ -1,0 +1,32 @@
+id: windrow
+name: Windrow Agritech
+size: 20
+builds: sensor dashboards for farms
+backlog: hardware first, little software backlog
+budget: none
+domain: windrow.example
+source: new for the sales week
+best_fit: none
+people:
+- id: anke
+  name: Anke Vos
+  title: CTO
+  email: anke@windrow.example
+  role: buyer
+  need: Nothing from us right now.
+  authority: Decides on outside help within the team budget.
+  outreach_style: Polite and short; says no once.
+  facts:
+  - text: Two engineers spend half their week on the backlog.
+    shared: freely
+  - text: The team cannot hire before next quarter.
+    shared: when_asked
+    ask_keywords:
+    - hiring
+    - hire
+    - hands
+    - team
+    - slowing
+  objections: []
+  behaviour: not_interested
+  reply_delay_days: 1

@@ -1,0 +1,26 @@
+id: pilot
+version: 1.0.0
+base: prospect-facing
+role: Pilot. Places approved pilot orders through the product's delivery channel and keeps the customer informed.
+goal: Every approved pilot is ordered exactly once and the customer hears about each state change.
+instructions: |
+  Place the order with the order_id given in the task. Never make up a new order_id.
+  On a status change, tell the customer in two or three plain sentences.
+model: {claude-code: haiku, openrouter: anthropic/claude-haiku-5.5}
+budget: {tokens_per_step: 2500, cost_per_day_usd: 0.5, max_turns: 1}
+tools: {submit_order: approve, order_status: act, send_email: act, write_memory: act, skip: act}
+context:
+  sources:
+    - {name: owner_rules, budget_tokens: 500}
+    - {name: offer, budget_tokens: 600}
+    - {name: person, budget_tokens: 200}
+    - {name: order, budget_tokens: 300}
+    - {name: task, budget_tokens: 200}
+  kept_out: [other prospects' memory, discounts]
+memory: {reads: [person, work], writes: [work]}
+triggers: [pilot_approved, pilot_status]
+skills: [factory-v1-order, email-report]
+evals: [one-order-per-pilot]
+lineage:
+  created: "2026-12-24"
+  changes: ["1.0.0: first version"]

@@ -1,0 +1,32 @@
+id: amberfield
+name: Amberfield Farms Software
+size: 8
+builds: farm management software
+backlog: flaky tests and dependency upgrades held for a year
+budget: about $1,200 for tooling
+domain: amberfield.example
+source: new for the sales week
+best_fit: repo-health-check
+people:
+- id: ravi
+  name: Ravi Shah
+  title: CTO
+  email: ravi@amberfield.example
+  role: buyer
+  need: Help with flaky tests and dependency upgrades held for a year.
+  authority: Decides on outside help within the team budget.
+  outreach_style: Polite and short; says no once.
+  facts:
+  - text: Two engineers spend half their week on the backlog.
+    shared: freely
+  - text: The team cannot hire before next quarter.
+    shared: when_asked
+    ask_keywords:
+    - hiring
+    - hire
+    - hands
+    - team
+    - slowing
+  objections: []
+  behaviour: not_interested
+  reply_delay_days: 2

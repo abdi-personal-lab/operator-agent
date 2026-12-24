@@ -1,0 +1,32 @@
+id: larchmont
+name: Larchmont Legal Tech
+size: 11
+builds: case management for small law firms
+backlog: dependency upgrades and low test coverage
+budget: about $1,000 for an audit
+domain: larchmont.example
+source: new for the sales week
+best_fit: repo-health-check
+people:
+- id: dev
+  name: Dev Malhotra
+  title: Engineering manager
+  email: dev@larchmont.example
+  role: buyer
+  need: Help with dependency upgrades and low test coverage.
+  authority: Decides on outside help within the team budget.
+  outreach_style: Asks what is included before anything else.
+  facts:
+  - text: Two engineers spend half their week on the backlog.
+    shared: freely
+  - text: The team cannot hire before next quarter.
+    shared: when_asked
+    ask_keywords:
+    - hiring
+    - hire
+    - hands
+    - team
+    - slowing
+  objections: []
+  behaviour: asks_price
+  reply_delay_days: 1

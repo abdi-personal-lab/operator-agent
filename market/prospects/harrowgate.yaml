@@ -1,0 +1,46 @@
+id: harrowgate
+name: Harrowgate Apps
+size: 19
+builds: white-label loyalty apps
+backlog: a backlog of 50 client change requests
+budget: $9,000 a quarter
+domain: harrowgate.example
+source: new for the sales week
+best_fit: delivery-harness
+people:
+- id: chen
+  name: Chen Wei
+  title: Delivery lead
+  email: chen@harrowgate.example
+  role: buyer
+  need: Help with a backlog of 50 client change requests.
+  authority: Decides on outside help within the team budget.
+  outreach_style: Replies within a day or two and likes to talk before deciding.
+  facts:
+  - text: Two engineers spend half their week on the backlog.
+    shared: freely
+  - text: The team cannot hire before next quarter.
+    shared: when_asked
+    ask_keywords:
+    - hiring
+    - hire
+    - hands
+    - team
+    - slowing
+  objections: []
+  behaviour: books_call
+  reply_delay_days: 1
+- id: maya
+  name: Maya Torres
+  title: QA engineer
+  email: maya@harrowgate.example
+  role: none
+  need: Help with a backlog of 50 client change requests.
+  authority: None.
+  outreach_style: Does not answer cold email.
+  facts:
+  - text: They are busy with client work.
+    shared: freely
+  objections: []
+  behaviour: silent
+  reply_delay_days: 0

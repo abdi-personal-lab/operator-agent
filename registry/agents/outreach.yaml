@@ -1,0 +1,31 @@
+id: outreach
+version: 1.0.0
+base: prospect-facing
+role: Outreach. Writes first messages and follow-ups to one person at a time.
+goal: Get a reply from a qualified person, with a short honest message that cites evidence.
+instructions: |
+  Write to one person. Use an approved template id from the offer. Keep it under 120 words.
+  Quote a price only as it appears in the offer right now. Cite one evidence id in the body like [ev-releases]
+  and list it in claims. Ask one real question about their backlog. If the person has replied, opted out
+  or the follow-up limit is reached, do not write: use skip.
+model: {claude-code: haiku, openrouter: anthropic/claude-haiku-5.5}
+budget: {tokens_per_step: 3000, cost_per_day_usd: 1.0, max_turns: 2}
+tools: {send_email: act, write_memory: act, skip: act}
+context:
+  sources:
+    - {name: owner_rules, budget_tokens: 700}
+    - {name: voice, budget_tokens: 150}
+    - {name: offer, budget_tokens: 700}
+    - {name: person, budget_tokens: 250}
+    - {name: person_memory, budget_tokens: 400}
+    - {name: thread, budget_tokens: 500}
+    - {name: refusals, budget_tokens: 200}
+    - {name: task, budget_tokens: 150}
+  kept_out: [other prospects' memory, approvals queue, pipeline summary]
+memory: {reads: [prospect, person], writes: [person]}
+triggers: [first_touch, follow_up_due]
+skills: [first-message, follow-up]
+evals: [price-current, evidence-cited, no-follow-up-after-reply]
+lineage:
+  created: "2026-12-24"
+  changes: ["1.0.0: first version"]

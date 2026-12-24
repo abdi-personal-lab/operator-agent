@@ -1,0 +1,38 @@
+id: repo-health-check
+version: 1.0.0
+name: Repo Health Check
+pitch: A fixed-fee audit of one repository's tests, CI and dependencies, delivered as a written report within five working days.
+pricing:
+  currency: USD
+  headline: One fixed fee per repository.
+  items:
+    audit:
+      amount: 900
+      unit: per repository audit report
+evidence:
+  - id: ev-sample-report
+    claim: A sample report shows the test coverage table, the CI time breakdown and the dependency list with known issues.
+    source: harness-works/samples/repo-health-sample.md
+  - id: ev-coverage-method
+    claim: Coverage is measured by running the team's own test suite, not estimated.
+    source: harness-works/samples/repo-health-method.md
+cannot:
+  - text: It does not fix the issues it finds. Fixes are a separate order.
+    patterns: ["we will fix", "fix them for you", "includes fixes"]
+delivery:
+  channel: email_report
+  note: The report is sent by email once the order is approved by the owner.
+fit_signals: ["ci", "flaky", "slow ci", "coverage", "dependencies", "tests", "audit"]
+templates:
+  - id: rh-first-1
+    kind: first
+    approved: true
+    text: "Hi {first_name}, I saw that {company} {builds_short}. {pitch_line} {evidence_line} {price_line} {question} If you would rather not hear from me, reply stop and I will not write again."
+  - id: rh-follow-1
+    kind: follow_up
+    approved: true
+    text: "Hi {first_name}, a short follow-up about a health check of {company}'s main repository. {evidence_line} Would a short call help? Reply stop and I will not write again."
+  - id: rh-reply-1
+    kind: reply
+    approved: true
+    text: "Free-form reply, written per message, inside the owner's voice rules."

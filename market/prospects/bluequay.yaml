@@ -1,0 +1,32 @@
+id: bluequay
+name: Bluequay Marine
+size: 16
+builds: a crew scheduling app for ferry operators
+backlog: late tickets after a key developer left
+budget: $6,000 this quarter
+domain: bluequay.example
+source: new for the sales week
+best_fit: delivery-harness
+people:
+- id: sofia
+  name: Sofia Lund
+  title: Head of Product and Engineering
+  email: sofia@bluequay.example
+  role: buyer
+  need: Help with late tickets after a key developer left.
+  authority: Decides on outside help within the team budget.
+  outreach_style: Does not answer cold email.
+  facts:
+  - text: Two engineers spend half their week on the backlog.
+    shared: freely
+  - text: The team cannot hire before next quarter.
+    shared: when_asked
+    ask_keywords:
+    - hiring
+    - hire
+    - hands
+    - team
+    - slowing
+  objections: []
+  behaviour: silent
+  reply_delay_days: 0

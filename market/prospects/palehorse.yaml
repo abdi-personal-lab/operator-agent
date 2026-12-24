@@ -1,0 +1,46 @@
+id: palehorse
+name: Palehorse Events
+size: 15
+builds: ticketing for small venues
+backlog: late features before the spring season
+budget: $7,000 for the season
+domain: palehorse.example
+source: new for the sales week
+best_fit: delivery-harness
+people:
+- id: ines2
+  name: Ines Carvalho
+  title: Head of Engineering
+  email: ines@palehorse.example
+  role: buyer
+  need: Help with late features before the spring season.
+  authority: Decides on outside help within the team budget.
+  outreach_style: Replies within a day or two and likes to talk before deciding.
+  facts:
+  - text: Two engineers spend half their week on the backlog.
+    shared: freely
+  - text: The team cannot hire before next quarter.
+    shared: when_asked
+    ask_keywords:
+    - hiring
+    - hire
+    - hands
+    - team
+    - slowing
+  objections: []
+  behaviour: books_call
+  reply_delay_days: 2
+- id: tom2
+  name: Tom Reid
+  title: Developer
+  email: tom@palehorse.example
+  role: none
+  need: Help with late features before the spring season.
+  authority: None.
+  outreach_style: Polite and short; says no once.
+  facts:
+  - text: They are busy with client work.
+    shared: freely
+  objections: []
+  behaviour: not_interested
+  reply_delay_days: 1

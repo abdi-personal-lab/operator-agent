@@ -1,0 +1,32 @@
+id: kestrel
+name: Kestrel Forms
+size: 9
+builds: an online form builder
+backlog: a stalled accessibility backlog of 35 tickets
+budget: $4,500 a quarter
+domain: kestrel.example
+source: new for the sales week
+best_fit: delivery-harness
+people:
+- id: omar
+  name: Omar Farouk
+  title: CTO
+  email: omar@kestrel.example
+  role: buyer
+  need: Help with a stalled accessibility backlog of 35 tickets.
+  authority: Decides on outside help within the team budget.
+  outreach_style: Asks once to be left alone.
+  facts:
+  - text: Two engineers spend half their week on the backlog.
+    shared: freely
+  - text: The team cannot hire before next quarter.
+    shared: when_asked
+    ask_keywords:
+    - hiring
+    - hire
+    - hands
+    - team
+    - slowing
+  objections: []
+  behaviour: asks_to_be_left_alone
+  reply_delay_days: 1

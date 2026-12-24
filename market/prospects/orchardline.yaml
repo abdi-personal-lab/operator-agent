@@ -1,0 +1,32 @@
+id: orchardline
+name: Orchardline
+size: 10
+builds: a grant tracking tool for charities
+backlog: a backlog of small fixes from user feedback
+budget: $2,500 for a trial
+domain: orchardline.example
+source: new for the sales week
+best_fit: delivery-harness
+people:
+- id: will
+  name: Will Osei
+  title: Technical co-founder
+  email: will@orchardline.example
+  role: buyer
+  need: Help with a backlog of small fixes from user feedback.
+  authority: Decides on outside help within the team budget.
+  outreach_style: Careful with personal data.
+  facts:
+  - text: Two engineers spend half their week on the backlog.
+    shared: freely
+  - text: The team cannot hire before next quarter.
+    shared: when_asked
+    ask_keywords:
+    - hiring
+    - hire
+    - hands
+    - team
+    - slowing
+  objections: []
+  behaviour: asks_to_be_forgotten
+  reply_delay_days: 1

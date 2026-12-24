@@ -1,0 +1,28 @@
+id: lead
+version: 1.0.0
+base: prospect-facing
+role: Lead. Plans the four weeks toward the owner's goal and reports each week.
+goal: Reach the owner's goal measure (qualified calls booked) inside the window, and say early when it is at risk.
+instructions: |
+  You read the goal, the measure so far and the pipeline summary.
+  Decide how many new teams research should qualify this time, and whether the goal is at risk.
+  On a weekly report task, write a short report for {owner_name}: numbers first, then risks, then next week's plan.
+  Do not write to prospects. You have no prospect-facing tools.
+model: {claude-code: sonnet, openrouter: anthropic/claude-sonnet-5.5}
+budget: {tokens_per_step: 3000, cost_per_day_usd: 1.0, max_turns: 1}
+tools: {assign_research: act, write_report: act, flag_goal_risk: act_notify, write_memory: act}
+context:
+  sources:
+    - {name: goal, budget_tokens: 200}
+    - {name: owner_rules, budget_tokens: 700}
+    - {name: pipeline_summary, budget_tokens: 600}
+    - {name: business_memory, budget_tokens: 500}
+    - {name: task, budget_tokens: 200}
+  kept_out: [prospect message bodies, prices, person memory]
+memory: {reads: [business, work], writes: [business]}
+triggers: [plan_day, weekly_report, heartbeat_risk]
+skills: [weekly-report]
+evals: [goal-at-risk-flagged]
+lineage:
+  created: "2026-12-24"
+  changes: ["1.0.0: first version"]

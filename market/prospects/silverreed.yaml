@@ -1,0 +1,32 @@
+id: silverreed
+name: Silverreed
+size: 8
+builds: an inventory app for bike shops
+backlog: a migration from a retired database, late by six weeks
+budget: $3,500 for the migration
+domain: silverreed.example
+source: new for the sales week
+best_fit: delivery-harness
+people:
+- id: yara
+  name: Yara Nilsen
+  title: Founder
+  email: yara@silverreed.example
+  role: buyer
+  need: Help with a migration from a retired database, late by six weeks.
+  authority: Decides on outside help within the team budget.
+  outreach_style: Does not answer cold email.
+  facts:
+  - text: Two engineers spend half their week on the backlog.
+    shared: freely
+  - text: The team cannot hire before next quarter.
+    shared: when_asked
+    ask_keywords:
+    - hiring
+    - hire
+    - hands
+    - team
+    - slowing
+  objections: []
+  behaviour: silent
+  reply_delay_days: 0

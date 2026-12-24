@@ -1,0 +1,36 @@
+id: brightkiln
+name: Brightkiln
+size: 9
+builds: booking software for pottery studios
+backlog: a backlog of 30 small feature requests from studio owners
+budget: about $4,000 a month for outside help
+domain: brightkiln.example
+source: new for the sales week
+best_fit: delivery-harness
+people:
+- id: ada
+  name: Ada Kowalczyk
+  title: CTO
+  email: ada@brightkiln.example
+  role: buyer
+  need: Help with a backlog of 30 small feature requests from studio owners.
+  authority: Decides on outside help within the team budget.
+  outreach_style: Replies within a day or two and likes to talk before deciding.
+  facts:
+  - text: Two engineers spend half their week on the backlog.
+    shared: freely
+  - text: The team cannot hire before next quarter.
+    shared: when_asked
+    ask_keywords:
+    - hiring
+    - hire
+    - hands
+    - team
+    - slowing
+  objections: []
+  behaviour: books_call
+  reply_delay_days: 1
+  pilot:
+    changes_per_day: 2
+    after_call_days: 2
+    spec: Ship the first 5 studio feature requests.

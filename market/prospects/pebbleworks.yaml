@@ -1,0 +1,32 @@
+id: pebbleworks
+name: Pebbleworks
+size: 5
+builds: a habit tracking app
+backlog: a few late small features
+budget: about $1,500
+domain: pebbleworks.example
+source: new for the sales week
+best_fit: delivery-harness
+people:
+- id: sam2
+  name: Sam Oduya
+  title: Founder
+  email: sam@pebbleworks.example
+  role: buyer
+  need: Help with a few late small features.
+  authority: Decides on outside help within the team budget.
+  outreach_style: Polite and short; says no once.
+  facts:
+  - text: Two engineers spend half their week on the backlog.
+    shared: freely
+  - text: The team cannot hire before next quarter.
+    shared: when_asked
+    ask_keywords:
+    - hiring
+    - hire
+    - hands
+    - team
+    - slowing
+  objections: []
+  behaviour: not_interested
+  reply_delay_days: 2

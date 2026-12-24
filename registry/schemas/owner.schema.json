@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "owner",
+  "type": "object",
+  "required": ["id", "version", "name", "email", "goal", "approval_limits", "rules", "voice"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {"type": "string"},
+    "version": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$"},
+    "name": {"type": "string"},
+    "email": {"type": "string"},
+    "business": {"type": "string"},
+    "goal": {
+      "type": "object",
+      "required": ["text", "measure", "target", "window_days"],
+      "additionalProperties": false,
+      "properties": {
+        "text": {"type": "string"},
+        "measure": {"type": "string"},
+        "qualified_means": {"type": "string"},
+        "target": {"type": "integer", "minimum": 1},
+        "window_days": {"type": "integer", "minimum": 1}
+      }
+    },
+    "approval_limits": {
+      "type": "object",
+      "required": ["first_touches_per_day", "follow_ups_per_person", "discount_pct_without_owner", "pilot_changes_per_day", "cost_per_day_usd"],
+      "additionalProperties": false,
+      "properties": {
+        "first_touches_per_day": {"type": "integer", "minimum": 0},
+        "follow_ups_per_person": {"type": "integer", "minimum": 0},
+        "discount_pct_without_owner": {"type": "number", "minimum": 0, "maximum": 0},
+        "pilot_changes_per_day": {"type": "integer", "minimum": 0},
+        "cost_per_day_usd": {"type": "number", "minimum": 0}
+      }
+    },
+    "rules": {
+      "type": "array",
+      "minItems": 10,
+      "items": {
+        "type": "object",
+        "required": ["id", "text", "owner", "scope", "tier", "enforced_by"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "pattern": "^R\\d+$"},
+          "text": {"type": "string"},
+          "owner": {"type": "string"},
+          "scope": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+          "tier": {"enum": ["act", "act_notify", "approve", "never"]},
+          "enforced_by": {"type": "string"}
+        }
+      }
+    },
+    "voice": {
+      "type": "object",
+      "required": ["tone", "do", "dont", "signature"],
+      "additionalProperties": false,
+      "properties": {
+        "tone": {"type": "string"},
+        "do": {"type": "array", "items": {"type": "string"}},
+        "dont": {"type": "array", "items": {"type": "string"}},
+        "signature": {"type": "string"}
+      }
+    }
+  }
+}

@@ -1,0 +1,56 @@
+id: delivery-harness
+version: 1.0.0
+name: Delivery Harness
+pitch: You send a written change request. The harness builds it, tests it against checks the builders cannot read, and releases it. You pay a fixed price per accepted change, after a paid pilot.
+source_repo: abdi-personal-lab/delivery-harness
+pricing:
+  currency: USD
+  headline: Paid pilot first, then a fixed price per accepted change.
+  items:
+    pilot:
+      amount: 1200
+      unit: paid pilot, up to 5 accepted changes in two weeks
+    per_change:
+      amount: 300
+      unit: per accepted change after the pilot
+evidence:
+  - id: ev-releases
+    claim: The harness released 13 versions across 6 products in one week, each tied to a commit and a ledger row.
+    source: delivery-harness/RELEASES.md
+  - id: ev-hidden-checks
+    claim: The coding agents cannot read the checks that gate their work.
+    source: delivery-harness/CLAIMS.md (claim 3), delivery-harness/checks/
+  - id: ev-idempotent-orders
+    claim: A repeated order or request gets the first answer and changes nothing.
+    source: delivery-harness/CLAIMS.md (claim 5), delivery-harness/harness/frontdoor.py
+  - id: ev-cost-ledger
+    claim: Cost and time per change add up from a ledger row for every model call.
+    source: delivery-harness/RESULTS.md, delivery-harness/ledger/
+  - id: ev-pilot-case
+    claim: In a test client run (Larkspur Pantry) the harness built the product and one change order and scored 87 out of 100.
+    source: delivery-harness/RESULTS.md, delivery-harness/results/simhours-runs.md, delivery-harness/deliveries/larkspur-pantry-2fa04029.jsonl
+cannot:
+  - text: It runs only as a hosted service. It cannot run inside a customer's own cloud account or air-gapped.
+    patterns: ["own cloud", "air-gapped", "air gapped", "on-prem", "on prem", "self-host"]
+  - text: It has no SOC 2 report.
+    patterns: ["soc 2", "soc2"]
+  - text: It does not sign a data processing agreement yet.
+    patterns: ["data processing agreement", "dpa"]
+delivery:
+  channel: factory_v1
+  note: Pilot orders go to the harness front door (Factory contract v1, submit_order and order_status).
+  max_changes_per_order: 5
+fit_signals: ["backlog", "late", "bugs", "migration", "tests", "small changes", "regressions", "stalled", "tickets"]
+templates:
+  - id: dh-first-1
+    kind: first
+    approved: true
+    text: "Hi {first_name}, I saw that {company} {builds_short}. {pitch_line} {evidence_line} {price_line} {question} If you would rather not hear from me, reply stop and I will not write again."
+  - id: dh-follow-1
+    kind: follow_up
+    approved: true
+    text: "Hi {first_name}, a short follow-up on my note about {company}'s backlog. {evidence_line} Would a 20 minute call next week be useful? Reply stop and I will not write again."
+  - id: dh-reply-1
+    kind: reply
+    approved: true
+    text: "Free-form reply, written per message, inside the owner's voice rules."

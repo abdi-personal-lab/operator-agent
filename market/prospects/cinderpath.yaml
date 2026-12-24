@@ -1,0 +1,32 @@
+id: cinderpath
+name: Cinderpath
+size: 6
+builds: a fitness class booking app
+backlog: a pile of small UI bugs and a slow release cycle
+budget: about $3,000
+domain: cinderpath.example
+source: new for the sales week
+best_fit: delivery-harness
+people:
+- id: leo
+  name: Leo Martins
+  title: Founder
+  email: leo@cinderpath.example
+  role: buyer
+  need: Help with a pile of small UI bugs and a slow release cycle.
+  authority: Decides on outside help within the team budget.
+  outreach_style: Does not answer cold email.
+  facts:
+  - text: Two engineers spend half their week on the backlog.
+    shared: freely
+  - text: The team cannot hire before next quarter.
+    shared: when_asked
+    ask_keywords:
+    - hiring
+    - hire
+    - hands
+    - team
+    - slowing
+  objections: []
+  behaviour: silent
+  reply_delay_days: 0

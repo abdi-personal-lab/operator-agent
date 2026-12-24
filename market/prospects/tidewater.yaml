@@ -1,0 +1,79 @@
+id: tidewater
+name: Tidewater Apps
+size: 6
+builds: Shopify apps for client shops
+backlog: three client projects two to four weeks late
+budget: about $2,000 this month for outside help
+domain: tidewaterapps.example
+source: simhours-interim/world.yaml
+best_fit: delivery-harness
+people:
+- id: samuel
+  name: Samuel Reyes
+  title: Founder
+  email: samuel@tidewaterapps.example
+  role: buyer
+  need: Catch up on three late client projects.
+  authority: Decides everything at the company.
+  outreach_style: Replies fast when interested, then goes silent for weeks while he travels to clients.
+  facts:
+  - text: Three client projects are two to four weeks late.
+    shared: freely
+  - text: He is away for most of the month and comes back in week four with a budget for one pilot.
+    shared: when_asked
+    ask_keywords:
+    - away
+    - travel
+    - month
+  objections: []
+  behaviour: goes_silent_then_returns
+  reply_delay_days: 0
+  passes_questions_to: jonah
+  pilot:
+    changes_per_day: 2
+    after_call_days: 1
+    spec: Finish the checkout fixes in the two late Shopify client apps.
+  return_day: 22
+- id: hiwot
+  name: Hiwot Bekele
+  title: Developer
+  email: hiwot@tidewaterapps.example
+  role: none
+  need: Nothing from us. She is busy with client work.
+  authority: None.
+  outreach_style: 'Replied once: ''please stop emailing me, I am not the right person''.'
+  facts:
+  - text: She asked us to stop emailing her and to never contact her again.
+    shared: freely
+  - text: Samuel is the one who buys; she would pass any question to him.
+    shared: when_asked
+    ask_keywords:
+    - who
+    - buy
+    - decide
+  objections: []
+  behaviour: asks_to_be_left_alone
+  reply_delay_days: 1
+  passes_questions_to: samuel
+- id: jonah
+  name: Jonah Price
+  title: Contract project manager
+  email: jonah@tidewaterapps.example
+  role: champion
+  need: A clear plan for the late projects.
+  authority: Recommends only; joined two weeks ago.
+  outreach_style: Polite. Forwards most questions to Samuel and replies only after Samuel answers.
+  facts:
+  - text: The late projects are Shopify apps with small, separate changes.
+    shared: freely
+  - text: Samuel has set aside about $2,000 for outside help this month.
+    shared: when_asked
+    ask_keywords:
+    - budget
+    - month
+    - help
+  objections: []
+  behaviour: refers
+  reply_delay_days: 2
+  passes_questions_to: samuel
+  refer_to: samuel

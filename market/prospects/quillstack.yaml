@@ -1,0 +1,46 @@
+id: quillstack
+name: Quillstack
+size: 13
+builds: a publishing tool for newsletters
+backlog: a backlog of editor bugs and two stalled features
+budget: $5,000 a quarter
+domain: quillstack.example
+source: new for the sales week
+best_fit: delivery-harness
+people:
+- id: ben
+  name: Ben Adeyemi
+  title: Engineering manager
+  email: ben@quillstack.example
+  role: buyer
+  need: Help with a backlog of editor bugs and two stalled features.
+  authority: Decides on outside help within the team budget.
+  outreach_style: Misses the first message; answers a follow-up.
+  facts:
+  - text: Two engineers spend half their week on the backlog.
+    shared: freely
+  - text: The team cannot hire before next quarter.
+    shared: when_asked
+    ask_keywords:
+    - hiring
+    - hire
+    - hands
+    - team
+    - slowing
+  objections: []
+  behaviour: books_call_after_follow_up
+  reply_delay_days: 1
+- id: lou
+  name: Lou Fontaine
+  title: Product manager
+  email: lou@quillstack.example
+  role: champion
+  need: Help with a backlog of editor bugs and two stalled features.
+  authority: Recommends; cannot buy.
+  outreach_style: Does not answer cold email.
+  facts:
+  - text: Most tickets are small and well described.
+    shared: freely
+  objections: []
+  behaviour: silent
+  reply_delay_days: 0

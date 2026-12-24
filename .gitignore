@@ -1,0 +1,9 @@
+.env
+.env.*
+state/
+secrets/
+__pycache__/
+.pytest_cache/
+.venv/
+*.pyc
+.ruff_cache/

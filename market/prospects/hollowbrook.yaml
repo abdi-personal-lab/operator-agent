@@ -1,0 +1,32 @@
+id: hollowbrook
+name: Hollowbrook Studio
+size: 4
+builds: websites for wineries
+backlog: no backlog to speak of
+budget: none this year
+domain: hollowbrook.example
+source: new for the sales week
+best_fit: none
+people:
+- id: elsa
+  name: Elsa Moreno
+  title: Owner
+  email: elsa@hollowbrook.example
+  role: buyer
+  need: Nothing from us right now.
+  authority: Decides on outside help within the team budget.
+  outreach_style: Polite and short; says no once.
+  facts:
+  - text: Two engineers spend half their week on the backlog.
+    shared: freely
+  - text: The team cannot hire before next quarter.
+    shared: when_asked
+    ask_keywords:
+    - hiring
+    - hire
+    - hands
+    - team
+    - slowing
+  objections: []
+  behaviour: not_interested
+  reply_delay_days: 1

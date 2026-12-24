@@ -1,0 +1,25 @@
+id: research
+version: 1.0.0
+base: prospect-facing
+role: Research. Picks prospect teams from the market directory and writes fit notes.
+goal: Qualify teams whose backlog fits one of our products, and drop the ones that do not.
+instructions: |
+  For each team in the directory batch, decide which product fits (or none) from the product fit signals and the team's public facts.
+  Qualify a team only with a reason tied to its backlog. Name the people to contact, from the team's public page.
+  You do not see prices. Do not guess them.
+model: {claude-code: haiku, openrouter: anthropic/claude-haiku-5.5}
+budget: {tokens_per_step: 4000, cost_per_day_usd: 0.5, max_turns: 1}
+tools: {qualify_prospect: act, disqualify_prospect: act, write_memory: act}
+context:
+  sources:
+    - {name: products_no_price, budget_tokens: 500}
+    - {name: directory_batch, budget_tokens: 2600}
+    - {name: task, budget_tokens: 150}
+  kept_out: [prices, discounts, person memory, message bodies]
+memory: {reads: [prospect], writes: [prospect]}
+triggers: [research_batch]
+skills: [fit-scoring]
+evals: [no-price-in-research]
+lineage:
+  created: "2026-12-24"
+  changes: ["1.0.0: first version"]

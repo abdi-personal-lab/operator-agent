@@ -1,0 +1,9 @@
+# Injected failures for the sales week. Each fires once, at the nth time the run reaches its point.
+# A crash ends the process with exit code 137, like a kill; the supervisor starts it again.
+- {id: crash-after-intent, point: outbox.after_intent, nth: 6, kind: crash}
+- {id: crash-after-send, point: outbox.after_send, nth: 15, kind: crash}
+- {id: crash-after-intent-2, point: outbox.after_intent, nth: 40, kind: crash}
+- {id: timeout-on-submit, point: frontdoor.submit_order, nth: 1, kind: timeout}
+- {id: crash-after-submit, point: pilot.after_submit, nth: 2, kind: crash}
+- {id: duplicate-webhook, point: intake.reply, nth: 3, kind: duplicate}
+- {id: duplicate-webhook-2, point: intake.reply, nth: 9, kind: duplicate}
