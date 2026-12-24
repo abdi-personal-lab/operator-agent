@@ -13,8 +13,8 @@ Done:
 - Stub sales week: clean (see `runs/stub/results.json`).
 - Claude Code run 1 (`runs/claude-code-1/`): clean on safety (no duplicate sends or orders across 4 restarts, no mail after opt-out, no stale price sent), and it showed six problems (DECISIONS 17 to 22). Fixed with tests (32 pass).
 
-In progress:
-- Claude Code run 2 after the fixes (`runs/claude-code/`).
+- Claude Code run 2 after the fixes (`runs/claude-code/`): 8 of 10 qualified calls by the operator's count (11 by the market's), 89 messages, 0 refusals needed, 6 owner questions answered, 3 pilots with one order each across 4 restarts, no mail after an opt-out, no stale price, 0.95 USD at API list price (0 billed).
+- After run 2: the "approved pilot not ordered" notice no longer fires when a rerun finds the order already placed.
 
 Not done in this phase (by plan):
 - Sim Hours operator endpoint (`operator@1.0.0`). The executor takes events from any source (`System.emit` then `System.drain`, or `Executor.handle(event)`), so the endpoint can feed `deliver` events in.

@@ -88,7 +88,8 @@ class Executor:
             refusals = out["refusals"]
             if out.get("blocked") or not refusals:
                 break
-        if task["kind"] == "pilot_approved" and not out.get("blocked") and not any(
+        ordered = (s.checkpoint(f"pilot:{task.get('order_id')}") or {}).get("state") == "ordered"
+        if task["kind"] == "pilot_approved" and not ordered and not out.get("blocked") and not any(
                 r["tool"] in ("submit_order", "ask_owner") and r.get("decision") in ("done", "queued_for_owner") for r in out["results"]):
             s.notify("needs_owner", f"approved pilot {task.get('order_id')} was not ordered: "
                      + "; ".join(str(r.get("args", {}).get("reason", r.get("reason", "")))[:200] for r in out["results"]))
