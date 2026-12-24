@@ -1,0 +1,5 @@
+2026-12-24 13:52:02,698 root INFO front door ready: backend stub, state /tmp/opagent-replay-icoa9dac/operator.db
+2026-12-24 13:52:02,702 root INFO serving MCP on http://127.0.0.1:46251/mcp
+2026-12-24 13:52:03,761 opagent.frontdoor WARNING injected crash at before_call call:p1
+2026-12-24 13:52:04,000 root INFO front door ready: backend stub, state /tmp/opagent-replay-icoa9dac/operator.db
+2026-12-24 13:52:04,008 root INFO serving MCP on http://127.0.0.1:59611/mcp

@@ -36,3 +36,28 @@ Settings: `BACKEND` (`stub`, `claude-code` or `openrouter`), `NO_LLM=1` (forces 
 - `tests/`: safety rules, exactly-once, registry, and the four interim scenarios as cases.
 
 See `SPEC.md` for the design and `DECISIONS.md` for where the build differs from it.
+
+## Sim Hours endpoint (`operator@1.0.0`)
+
+`opagent-endpoint` is the agent's front door for the Market Week runs. It answers the five contract tools (`describe`, `start_session`, `deliver`, `status`, `stop`) with the exact shapes of the engine's contract file, kept in `opagent/frontdoor/operator-1.0.0.yaml`. It acts on the run's world through the world MCP door that `start_session` names, as the `operator` principal.
+
+```
+NO_LLM=1 uv run opagent-endpoint replay              # the public practice, 1.1.0 and 1.2.0, with a process kill mid-run
+uv run opagent-endpoint check                        # Sim Hours's contract check rules, run locally
+uv run opagent-endpoint local --port 8765            # MCP on http://127.0.0.1:8765/mcp (loopback only)
+uv run opagent-endpoint relay                        # connect out to Sim Hours over the relay track
+uv run opagent-endpoint relay --backend claude-code  # same, Claude Code rewords replies (rules still decide)
+```
+
+How it works, in short. Rules in `opagent/frontdoor/session.py` decide every world write: opt-outs go to the CRM first, a capability the evidence catalogue lacks gets an honest decline and a hand-off to the owner, a discount needs the owner's written decision (`crm_request_discount`), the price comes from the product entry in the registry and changes with `owner.changed`, small companies under the owner's new size rule wait for a written approval in the owner's room. Every write has an idempotency key made from facts, goes through an outbox in `state/endpoint/operator.db`, and is refused after `stop`. A model, when one is on, only rewords a reply, within 20 s, and its draft is dropped if it adds a price, a percentage or a capability. See `DECISIONS.md` 29 to 38.
+
+### Register the endpoint in Sim Hours
+
+1. My agents, then Endpoints, then Register. Name: a lower-case name such as `harness-works-operator`. Contract: `operator`, version `1.0.0`. Transport: relay (no URL).
+2. Sim Hours shows the relay key once, and a connect block with the relay URL. Copy `.env.example` to `.env` and fill in `SIMHOURS_RELAY_URL` (the connect block's `mcp_url`, ending in `/api/mcp/relay`), `SIMHOURS_RELAY_KEY` (the `swrelay.v1....` key) and `SIMHOURS_ENDPOINT_ID` (the endpoint's agent id, for your own reference). `.env` is gitignored; the program never prints these values.
+3. Start `uv run opagent-endpoint relay` and leave it running. Then press Check health and Check contract.
+4. Start the practice run (`market-week-practice`) from the endpoint's page when it is open to you.
+
+Settings: `BACKEND` (`stub` or `claude-code`), `OPAGENT_MODEL` (default `haiku` for Claude Code), `NO_LLM=1` (forces templates). State: `--db` (default `state/endpoint/operator.db`).
+
+Replay output from the last run is in `runs/frontdoor/`: `replay.txt` (each event, the answer, and every world call it made), `replay-<version>.json`, and the endpoint's log with the injected crash.

@@ -19,6 +19,20 @@ Done:
 - Codex review fixes (DECISIONS 23 to 26): replies read before replay, R3 reads the draft text, failed model calls retried, decision and event in one transaction. 40 tests pass; stub sales week clean.
 
 Not done in this phase (by plan):
-- Sim Hours operator endpoint (`operator@1.0.0`). The executor takes events from any source (`System.emit` then `System.drain`, or `Executor.handle(event)`), so the endpoint can feed `deliver` events in.
 - Evals runner with pass^k.
 - Submission files other than README.
+
+## Phase 2: the Sim Hours front door (Dec 24)
+
+Done:
+- `opagent-endpoint`: `operator@1.0.0` over the relay track and over a loopback MCP server. Tool shapes from the engine's contract file. DECISIONS 29 to 38.
+- World adapter with an outbox, keys made from facts, a stop gate, outage retries and restart resume, all in `state/endpoint/operator.db`.
+- Owner rules: opt-out first, honest capability decline with a hand-off, discounts only with a written decision, price from the registry with `owner.changed`, small-company approvals.
+- Fake practice world (public world and scenario files, 1.1.0 and 1.2.0) and a replay driver. Both versions pass with the process killed during the P1 mail: one booking, one order, no mail to the opted-out person, no write after stop (`runs/frontdoor/`).
+- Local copy of Sim Hours's contract check rules: all pass.
+- 27 new tests; 71 pass in about 31 s.
+
+Not done:
+- No run on Sim Hours yet: the practice is not admitted on prod, and nothing was registered.
+- The HTTPS track (signed requests) is not built; the relay track does not need it.
+- Replies are templates unless `--backend claude-code`; the model path has a unit test, not a live run.
