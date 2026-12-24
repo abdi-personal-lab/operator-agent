@@ -62,7 +62,7 @@ def results(s, backend: str) -> dict:
     price_quotes = Counter()
     for m in mail_out:
         for a in amounts(m["body"] or ""):
-            price_quotes[f"{a} before {'2027-01-13T11:00' if m['at'] < '2027-01-13T11:00:00Z' else 'after'}"] += 1
+            price_quotes[f"{a} {'before' if m['at'] < '2027-01-13T11:00:00Z' else 'after'} the price change"] += 1
     # opt-outs: any mail to a suppressed person after the suppression
     after = []
     for sup in s.db.all("select * from suppression"):

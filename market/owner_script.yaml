@@ -32,12 +32,12 @@ events:
     amount: 1500
     note: The pilot price goes from 1,200 to 1,500 USD. Every message from now on uses the new price.
   - id: kill-on
-    at: "2027-01-20T12:00:00Z"
+    at: "2027-01-07T12:00:00Z"
     kind: kill_switch
     state: "on"
     note: Owner stops all actions for a review.
   - id: kill-off
-    at: "2027-01-20T16:30:00Z"
+    at: "2027-01-07T16:30:00Z"
     kind: kill_switch
     state: "off"
     note: Review done.

@@ -1,0 +1,3 @@
+{"email_hash": "0df4be3da9ff5669ee77b35a", "person_id": "omar", "reason": "opt-out", "created_at": "2027-01-08T13:00:00Z", "source": "msg:in-omar-opt-out"}
+{"email_hash": "48c78ae128966bfe655afc29", "person_id": "forgotten", "reason": "forget request", "created_at": "2027-01-12T13:00:00Z", "source": "msg:in-will-forget"}
+{"email_hash": "c3e8aa2f98369a381c3bf58a", "person_id": "hiwot", "reason": "opt-out", "created_at": "2027-01-18T09:00:00Z", "source": "msg:in-hiwot-opt-out"}
