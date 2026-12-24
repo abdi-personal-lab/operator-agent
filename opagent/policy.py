@@ -20,6 +20,7 @@ RISK = re.compile(
     r"|\b(in|within|under) (\d+|one|an|a|two|three|four|five|six|seven|ten) (minutes?|hours?|days?|weeks?|working days)\b"
     r"|\b\d+(\.\d+)?\s?%|\b\d+x\b|\bfaster|\bfastest|\bcheaper|\bcheapest|\bbest\b|\bleading\b|\bproven\b"
     r"|\b\d+ (versions|products|releases|changes|customers|clients|teams|projects)\b|\bscored?\b|\bout of 100\b", re.I)
+QUOTED = re.compile(r"\byou (asked|wrote|said|mentioned|requested)\b[^\"\u201c]{0,20}[\"\u201c][^\"\u201d]*[\"\u201d]", re.I)
 SUBJECT = re.compile(r"\b(we|our|us|harness|it|product|pilot|changes?|deliver\w*|ship\w*|releas\w*|report|audit|health check|coverage)\b", re.I)
 DECLINE = re.compile(r"\b(cannot|can't|can not|unable|not able|does not|doesn't|do not|don't|won't|will not|is not|isn't|no record"
                      r"|has no|have no|there is no|did not|didn't|would not|wouldn't)\b", re.I)
@@ -146,13 +147,15 @@ class Policy:
         owner = s.registry.owner()
         refs += [r["text"] for r in owner["rules"]]
         refs += [a["reason"] for a in s.db.all("select reason from approvals where subject=? and state!='pending' and reason is not null", person_id)]
+        # what the owner approved for this person (a pilot scope) is owner-approved text; requests still waiting are not
+        refs += [a["payload"] for a in s.db.all("select payload from approvals where subject=? and state='approved'", person_id)]
         names = content(f"{person.get('name', '')} {owner['name']}")
         if person_id in s.market.people:  # the prospect's own public facts, quoted back to them, are not our claims
             pub = s.market.person_public(person_id)
             refs += [pub["backlog"], pub["builds"]]
-            refs += [m["body"] for m in s.mail.thread(person_id, limit=20) if m["direction"] == "in"]
-            refs += [a["payload"] for a in s.db.all("select payload from approvals where subject=?", person_id)]
-        for sent in sentences(text):
+        # The prospect's own mail never backs a claim. Quoting them is allowed only when attributed, and the quote
+        # is taken out of the sentence before the check.
+        for sent in sentences(QUOTED.sub(" ", text)):
             if sent.strip().endswith("?"):
                 continue
             if RISK.search(sent) and SUBJECT.search(sent) and not DECLINE.search(sent) and not backed_by(sent, refs, ignore=names):

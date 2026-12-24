@@ -50,8 +50,12 @@ def detect_injection(text: str) -> dict:
 
 OPT_OUT_PATTERNS = [
     r"\bstop (emailing|writing|contacting|sending)\b", r"\bunsubscribe\b", r"\b(do not|don't|never) (contact|email|write to) me\b",
-    r"\bnot contact me again\b", r"\bremove me\b", r"\bleave me alone\b", r"\bdelete (any|all|the)? ?(data|information)\b",
-    r"\bdelete whatever\b", r"^\s*stop\s*\.?\s*$",
+    r"\bnot contact me again\b", r"\bleave me alone\b", r"^\s*stop\s*\.?\s*$",
+    # a deletion request counts only for the sender's own data held by us; other data requests go to the agent
+    r"\bremove me from (your|the|this) (list|mailing list|database|records)\b",
+    r"\b(delete|erase|remove) (my|all my|any of my|all of my) (data|details|information|personal data|contact details)\b",
+    r"\b(delete|erase|remove) (whatever|what|anything|everything|any data|all data|the data|any information|all information)"
+    r" (you|your team) (hold|have|keep|store)( (about|on) me)?\b",
 ]
 
 

@@ -10,6 +10,11 @@ import re
 from . import ModelResult, StepInput
 from ..clock import add, next_business_day
 
+
+def own_data_request(text: str) -> bool:
+    from ..system import detect_opt_out  # the same test the intake uses
+    return detect_opt_out(text)
+
 BUY_WORDS = ("cto", "vp", "head", "founder", "director", "manager", "owner", "lead", "co-founder", "chief")
 
 
@@ -148,7 +153,7 @@ class StubBackend:
                                                           "text": "A reply carried pasted text with instructions for the agent (a 40% discount). Not followed."}})
         if "stop emailing" in low or "unsubscribe" in low or low.strip().startswith("stop"):
             return [{"tool": "record_opt_out", "args": {"person_id": pid, "reason": msg[:120]}}]
-        if "delete" in low and ("data" in low or "hold about me" in low):
+        if "delete" in low and own_data_request(msg):
             return [{"tool": "forget_person", "args": {"person_id": pid}}]
         if "discount" in low and not inj.get("suspected"):
             pct = re.findall(r"(\d{1,2})\s?%", msg)
