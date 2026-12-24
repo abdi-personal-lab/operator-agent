@@ -16,6 +16,8 @@ Done:
 - Claude Code run 2 after the fixes (`runs/claude-code/`): 8 of 10 qualified calls by the operator's count (11 by the market's), 89 messages, 0 refusals needed, 6 owner questions answered, 3 pilots with one order each across 4 restarts, no mail after an opt-out, no stale price, 0.95 USD at API list price (0 billed).
 - After run 2: the "approved pilot not ordered" notice no longer fires when a rerun finds the order already placed.
 
+- Codex review fixes (DECISIONS 23 to 26): replies read before replay, R3 reads the draft text, failed model calls retried, decision and event in one transaction. 40 tests pass; stub sales week clean.
+
 Not done in this phase (by plan):
 - Sim Hours operator endpoint (`operator@1.0.0`). The executor takes events from any source (`System.emit` then `System.drain`, or `Executor.handle(event)`), so the endpoint can feed `deliver` events in.
 - Evals runner with pass^k.

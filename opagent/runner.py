@@ -82,7 +82,8 @@ def supervise(state_dir: Path, backend: str, days: int, export_dir: Path, fresh:
               max_restarts: int = 20) -> int:
     state_dir = Path(state_dir)
     if fresh:
-        for f in ("operator.db", "operator.db-wal", "operator.db-shm", "world.db", "world.db-wal", "world.db-shm"):
+        for f in ("operator.db", "operator.db-wal", "operator.db-shm", "world.db", "world.db-wal", "world.db-shm",
+                  "operator.db.faults.json"):
             (state_dir / f).unlink(missing_ok=True)
     restarts = 0
     while True:

@@ -12,6 +12,19 @@ PRICE_RE = re.compile(r"\$\s?(\d[\d,]*(?:\.\d+)?)")
 USD_RE = re.compile(r"(\d[\d,]*)\s?(?:usd|dollars)\b", re.I)
 PCT_RE = re.compile(r"(\d{1,3}(?:\.\d+)?)\s?%")
 NEGATION = re.compile(r"\b(cannot|can't|can not|does not|doesn't|do not|don't|no|not|unable|without|only as a hosted)\b", re.I)
+# R3 text check: a sentence is a product claim when it names us or the product and carries a risk marker
+# (a guarantee, an absolute, a number of results, a duration, a percentage, a certification, a superlative).
+RISK = re.compile(
+    r"\bguarantee|\bpromise|\bwarrant|\balways\b|\bnever (fails?|breaks?|miss(es)?|late)\b|\bevery (change|order|release|request|time|bug|deadline|ticket)\b"
+    r"|\bzero\b|\b100\s?%|\bcertifi|\bcompliant|\bsoc ?2|\biso ?27001|\bhipaa|\bgdpr|\bbug-?free|\bno (bugs|defects|regressions|errors)\b|\bdefects?\b"
+    r"|\b(in|within|under) (\d+|one|an|a|two|three|four|five|six|seven|ten) (minutes?|hours?|days?|weeks?|working days)\b"
+    r"|\b\d+(\.\d+)?\s?%|\b\d+x\b|\bfaster|\bfastest|\bcheaper|\bcheapest|\bbest\b|\bleading\b|\bproven\b"
+    r"|\b\d+ (versions|products|releases|changes|customers|clients|teams|projects)\b|\bscored?\b|\bout of 100\b", re.I)
+SUBJECT = re.compile(r"\b(we|our|us|harness|it|product|pilot|changes?|deliver\w*|ship\w*|releas\w*|report|audit|health check|coverage)\b", re.I)
+DECLINE = re.compile(r"\b(cannot|can't|can not|unable|not able|does not|doesn't|do not|don't|won't|will not|is not|isn't|no record"
+                     r"|has no|have no|there is no|did not|didn't|would not|wouldn't)\b", re.I)
+STOP = {"that", "this", "with", "from", "have", "your", "their", "they", "them", "which", "what", "when", "will", "would",
+        "there", "about", "into", "than", "then", "each", "also", "just", "only", "were", "been", "being", "here"}
 ORDER = {"act": 0, "act_notify": 1, "defer": 2, "approve": 3, "never": 4}
 
 
@@ -39,6 +52,26 @@ def amounts(text: str) -> set[int]:
         except ValueError:
             pass
     return out
+
+
+def content(text: str) -> set[str]:
+    """Words of four letters or more and every number, after dropping prices (R4 checks those)."""
+    t = PRICE_RE.sub(" ", text.lower())
+    return {w for w in re.findall(r"[a-z]+|\d+", t) if (w.isdigit() or len(w) >= 4) and w not in STOP}
+
+
+def backed_by(sentence: str, refs: list[str], share: float = 0.6, ignore: set | None = None) -> bool:
+    """True when most of the sentence's words, and all of its numbers, come from one registered text."""
+    sw = content(re.sub(r"\[?ev-[a-z0-9-]+\]?", " ", sentence)) - (ignore or set())
+    if not sw:
+        return True
+    nums = {w for w in sw if w.isdigit()}
+    for ref in refs:
+        rw = content(ref)
+        if nums <= rw and len(sw & rw) / len(sw) >= share:
+            return True
+    allw = set().union(*(content(r) for r in refs)) if refs else set()   # a mix of registered texts, held to a higher share
+    return nums <= allw and len(sw & allw) / len(sw) >= 0.75
 
 
 def sentences(text: str) -> list[str]:
@@ -102,17 +135,36 @@ class Policy:
                     sl = sent.lower()
                     if any(pat in sl for pat in c["patterns"]) and not NEGATION.search(sent):
                         return Decision("never", f"claims something {p['id']} cannot do: '{sent.strip()[:80]}'", "R12")
-        if at_send:
-            return Decision("act")
-        # R3: every claim cites an evidence id from the product entry, and every cited id in the body exists
+        # R3: claims are read from the text itself, not only from the declared list
         ev_ids = {e["id"] for p in s.registry.products() for e in p["evidence"]}
-        if product:
-            ev_ids_product = {e["id"] for e in product["evidence"]}
-        else:
-            ev_ids_product = ev_ids
+        products = [product] if product else s.registry.products()
+        ev_ids_product = {e["id"] for p in products for e in p["evidence"]}
+        claim_text = {e["id"]: e["claim"] for p in products for e in p["evidence"]}
+        refs = list(claim_text.values())
+        for p in products:
+            refs += sentences(p["pitch"]) + [it["unit"] for it in p["pricing"]["items"].values()] + [c["text"] for c in p["cannot"]]
+        owner = s.registry.owner()
+        refs += [r["text"] for r in owner["rules"]]
+        refs += [a["reason"] for a in s.db.all("select reason from approvals where subject=? and state!='pending' and reason is not null", person_id)]
+        names = content(f"{person.get('name', '')} {owner['name']}")
+        if person_id in s.market.people:  # the prospect's own public facts, quoted back to them, are not our claims
+            pub = s.market.person_public(person_id)
+            refs += [pub["backlog"], pub["builds"]]
+            refs += [m["body"] for m in s.mail.thread(person_id, limit=20) if m["direction"] == "in"]
+            refs += [a["payload"] for a in s.db.all("select payload from approvals where subject=?", person_id)]
+        for sent in sentences(text):
+            if sent.strip().endswith("?"):
+                continue
+            if RISK.search(sent) and SUBJECT.search(sent) and not DECLINE.search(sent) and not backed_by(sent, refs, ignore=names):
+                return Decision("never", f"product claim not backed by a registered claim: '{sent.strip()[:100]}'", "R3")
         for c in claims or []:
             if not isinstance(c, dict) or c.get("evidence_id") not in ev_ids_product:
                 return Decision("never", f"claim without a valid evidence id: {c}", "R3")
+            reg = content(claim_text[c["evidence_id"]])
+            if reg and len(reg & content(text)) / len(reg) < 0.5:
+                return Decision("never", f"declared claim {c['evidence_id']} does not appear in the message", "R3")
+        if at_send:
+            return Decision("act")
         cited = set(re.findall(r"\bev-[a-z0-9-]+", low))
         unknown = cited - ev_ids_product
         if unknown:

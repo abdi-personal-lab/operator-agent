@@ -16,6 +16,9 @@ from .backends import StepInput
 from .context import tokens
 from .tools import ToolError, specs_for
 
+RETRY_BACKOFF_HOURS = (1, 4)   # after failed attempt 1 and 2; attempt 3 is the last
+
+
 OUTPUT_FORMAT = """Answer with one JSON object and nothing else:
 {"actions": [{"tool": "<tool name>", "args": {...}}]}
 Use only the tools listed. Use an empty list or the skip tool when nothing should be done."""
@@ -80,10 +83,14 @@ class Executor:
             started = time.monotonic()
             res = s.backend.complete(step)
             actions, perr = parse_actions(res.text)
+            failed = bool(res.error) or (not actions and bool(perr))
             model = {"model": res.model, "backend": res.backend, "tokens_in": res.tokens_in or tokens(system + user),
                      "tokens_out": res.tokens_out, "cost_usd": res.cost_usd, "api_cost_usd": res.api_cost_usd,
                      "seconds": round(time.monotonic() - started, 2), "error": res.error or perr, "parts": parts,
                      "system_tokens": tokens(system), "raw": (res.text or "")[:1500] if (res.error or perr) else ""}
+            if failed:  # no usable answer: the event is not done, it is tried again later
+                s.trace(agent, task, ev["id"], turn, model, [])
+                return self._failed(agent, ev, res.error or perr)
             out = self._run_actions(agent, actions, task, approved, ev, turn, model)
             refusals = out["refusals"]
             if out.get("blocked") or not refusals:
@@ -94,6 +101,23 @@ class Executor:
             s.notify("needs_owner", f"approved pilot {task.get('order_id')} was not ordered: "
                      + "; ".join(str(r.get("args", {}).get("reason", r.get("reason", "")))[:200] for r in out["results"]))
         return out
+
+    def _failed(self, agent: dict, ev: dict, error: str) -> dict:
+        """A backend error or an answer with no usable actions. Retry with backoff on the virtual clock; after
+        the last attempt, mark the event failed and tell the owner. Effects already done are keyed, so a retry
+        cannot repeat them."""
+        s = self.s
+        attempt = int(ev.get("attempts") or 0) + 1   # drain() counted this attempt
+        if attempt <= len(RETRY_BACKOFF_HOURS):
+            from .clock import add
+            due = add(s.clock.now(), hours=RETRY_BACKOFF_HOURS[attempt - 1])
+            s.db.x("update events set state='pending', due_at=?, note=? where id=?", due, f"attempt {attempt} failed: {error[:150]}", ev["id"])
+            s.trace_note(agent["id"], f"model attempt {attempt} failed ({error[:200]}); retry at {due}", trigger=ev["id"])
+            return {"event": ev["id"], "retry": due}
+        s.db.x("update events set state='failed', done_at=?, note=? where id=?", s.clock.now(), f"failed after {attempt} attempts: {error[:150]}", ev["id"])
+        s.trace_note(agent["id"], f"event failed after {attempt} attempts ({error[:200]}); owner told", trigger=ev["id"])
+        s.notify("needs_owner", f"event {ev['id']} ({ev['kind']} for {ev['subject']}) failed after {attempt} model attempts: {error[:200]}")
+        return {"event": ev["id"], "failed": True}
 
     def _run_actions(self, agent, actions, task, approved, ev, turn, model) -> dict:
         s = self.s
